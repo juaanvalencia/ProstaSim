@@ -1,68 +1,215 @@
-
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+/* =====================================
+   EVALUACIONES - uses the shared theme tokens (src/styles/theme.css)
+===================================== */
 
 .evaluation-container {
-  padding: 2rem;
-  background: #ffffff;
-  border-radius: 16px;
+  width: 100%;
+  max-width: 1150px;
+  margin: 0 auto;
+  padding-bottom: 35px;
 }
 
-.evaluation-container h2 {
-  color: #1e293b;
-  margin-bottom: 2rem;
+.evaluation-header {
+  margin-bottom: 26px;
 }
 
-.question-card {
-  background: #ffffff;
-  border: 1px solid #d1d5db;
-  border-radius: 12px;
-  padding: 1.5rem;
-  margin-bottom: 1.5rem;
+.evaluation-eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--act);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
 }
 
-.question-card h3 {
-  color: #111827;
-  margin-bottom: 1rem;
-  font-size: 1rem;
+.evaluation-header h2 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 30px;
 }
 
-.option {
+.evaluation-header > p {
+  max-width: 700px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.evaluation-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.evaluation-question {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 18px;
+  background: var(--surf);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.evaluation-question legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.evaluation-question legend span {
   display: block;
-  color: #111827;
-  margin-bottom: 0.75rem;
-  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--act);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
-.option input {
-  margin-right: 10px;
+.evaluation-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  color: var(--ink);
+  background: var(--alt);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.evaluation-option:hover {
+  border-color: var(--ring);
+}
+
+.evaluation-option.selected {
+  background: var(--soft);
+  border-color: var(--act);
+}
+
+.evaluation-option:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.evaluation-option input {
+  flex-shrink: 0;
+  margin: 3px 0 0;
+  accent-color: var(--act);
+}
+
+.evaluation-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
 }
 
 .evaluation-btn {
-  background: #2563eb;
-  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 20px;
+  color: var(--cta-ink);
+  background: var(--cta);
   border: none;
-  border-radius: 10px;
-  padding: 12px 20px;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
-  font-weight: 600;
 }
 
 .evaluation-btn:hover {
-  background: #1d4ed8;
+  background: var(--cta-hover);
 }
 
-.result {
+.evaluation-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.evaluation-result {
+  display: flex;
+  align-items: center;
+  gap: 18px;
   margin-top: 20px;
-  padding: 15px;
-  background: #f3f4f6;
-  border-radius: 10px;
-  color: #111827;
+  padding: 18px 20px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
 }
 
-.result h3 {
-  color: #111827;
+.evaluation-result-grade {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--acc);
+  font-family: var(--font-heading);
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
 }
 
-.result p {
-  color: #111827;
+.evaluation-result-grade small {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.evaluation-result.failed {
+  background: var(--warn-s);
+}
+
+.evaluation-result.failed .evaluation-result-grade {
+  color: var(--warn);
+}
+
+.evaluation-result h3 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.evaluation-result p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.evaluation-result.passed p svg {
+  color: var(--acc);
+}
+
+.evaluation-result.failed p svg {
+  color: var(--warn);
+}
+
+@media (max-width: 480px) {
+  .evaluation-header h2 {
+    font-size: 24px;
+  }
+
+  .evaluation-actions .evaluation-btn {
+    width: 100%;
+  }
+
+  .evaluation-result {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

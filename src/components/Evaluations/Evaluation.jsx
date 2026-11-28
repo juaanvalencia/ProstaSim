@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
+
 import "./Evaluation.css";
 
 const questions = [
@@ -92,6 +94,7 @@ const questions = [
 export default function Evaluation() {
   const [answers, setAnswers] = useState({});
   const [score, setScore] = useState(null);
+  const [grade, setGrade] = useState(null);
 
   const handleSelect = (questionIndex, option) => {
     setAnswers((prevAnswers) => ({
@@ -100,75 +103,88 @@ export default function Evaluation() {
     }));
   };
 
-  const [grade, setGrade] = useState(null);
+  const calculateScore = () => {
+    let correctAnswers = 0;
 
-   const calculateScore = () => {
-  let correctAnswers = 0;
+    questions.forEach((question, index) => {
+      if (answers[index] === question.answer) {
+        correctAnswers++;
+      }
+    });
 
-  questions.forEach((question, index) => {
-    if (answers[index] === question.answer) {
-      correctAnswers++;
-    }
-  });
+    setScore(correctAnswers);
 
-  setScore(correctAnswers);
+    const finalGrade = (1 + (correctAnswers / questions.length) * 4).toFixed(1);
 
-  const finalGrade = (
-    1 + (correctAnswers / questions.length) * 4
-  ).toFixed(1);
+    setGrade(finalGrade);
+  };
 
-  setGrade(finalGrade);
-};
+  const passed = grade >= 3.0;
 
   return (
-    <div className="evaluation-container">
-      <h2>Evaluación de Conocimientos</h2>
+    <section className="evaluation-container">
+      <header className="evaluation-header">
+        <span className="evaluation-eyebrow">EVALUACIÓN</span>
+        <h2>Evaluación de conocimientos</h2>
+        <p>
+          Responde las {questions.length} preguntas sobre la próstata y sus
+          patologías. Al finalizar verás tu resultado y tu nota de 1.0 a 5.0.
+        </p>
+      </header>
 
-      {questions.map((question, index) => (
-        <div key={index} className="question-card">
-          <h3>
-            {index + 1}. {question.question}
-          </h3>
+      <div className="evaluation-questions">
+        {questions.map((question, index) => (
+          <fieldset key={index} className="evaluation-question">
+            <legend>
+              <span>Pregunta {index + 1}</span>
+              {question.question}
+            </legend>
 
-          {question.options.map((option, optionIndex) => (
-            <label key={optionIndex} className="option">
-              <input
-                type="radio"
-                name={`question-${index}`}
-                value={option}
-                checked={answers[index] === option}
-                onChange={() => handleSelect(index, option)}
-              />
-              {option}
-            </label>
-          ))}
-        </div>
-      ))}
+            {question.options.map((option, optionIndex) => (
+              <label
+                key={optionIndex}
+                className={`evaluation-option ${answers[index] === option ? "selected" : ""}`}
+              >
+                <input
+                  type="radio"
+                  name={`question-${index}`}
+                  value={option}
+                  checked={answers[index] === option}
+                  onChange={() => handleSelect(index, option)}
+                />
+                <span>{option}</span>
+              </label>
+            ))}
+          </fieldset>
+        ))}
+      </div>
 
-      
-      <button
-        className="evaluation-btn"
-        onClick={calculateScore}
-      >
-        Finalizar Evaluación
-      </button>
+      <div className="evaluation-actions">
+        <button type="button" className="evaluation-btn" onClick={calculateScore}>
+          <ClipboardCheck size={16} aria-hidden="true" />
+          Finalizar evaluación
+        </button>
+      </div>
+
       {score !== null && (
-        <div className="result">
-          
-          <h3>
-            Resultado: {score} / {questions.length}
+        <div className={`evaluation-result ${passed ? "passed" : "failed"}`} role="status">
+          <div className="evaluation-result-grade">
+            {grade}
+            <small>/ 5.0</small>
+          </div>
+          <div>
+            <h3>
+              Resultado: {score} de {questions.length} respuestas correctas
             </h3>
-          <h3>
-             Nota: {grade} / 5.0
-             </h3>
-
-          <p>
-            {grade >= 3.0
-              ? "✅ Aprobaste la evaluación."
-              : "❌ Debes repasar el contenido del módulo de aprendizaje."}
-          </p>
+            <p>
+              {passed ? <CheckCircle2 size={16} aria-hidden="true" /> : <XCircle size={16} aria-hidden="true" />}
+              {passed
+                ? "Aprobaste la evaluación."
+                : "Debes repasar el contenido del módulo de aprendizaje."}
+            </p>
+          </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }
