@@ -31,11 +31,16 @@ const AVAILABLE_MODULES = [
     icon: Stethoscope,
     color: "var(--m2)",
   },
+  {
+    title: "Evaluaciones",
+    description: "Pon a prueba lo aprendido con un cuestionario y conoce tu nota.",
+    icon: ClipboardList,
+    color: "var(--m3)",
+  },
 ];
 
 const UPCOMING_MODULES = [
   { title: "Tutor IA", icon: Brain },
-  { title: "Evaluaciones", icon: ClipboardList },
   { title: "Mi progreso", icon: TrendingUp },
 ];
 

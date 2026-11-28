@@ -23,6 +23,7 @@ import Logo from "./components/brand/Logo.jsx";
 import ProfileMenu from "./components/profile/ProfileMenu.jsx";
 import Learning from "./components/learning/Learning.jsx";
 import ClinicalCases from "./components/clinicalCases/ui/ClinicalCases.jsx";
+import Evaluation from "./components/Evaluations/Evaluation.jsx";
 import "./Dashboard.css";
 
 // The 3D module (Three.js) is heavy: load it only when the section is opened.
@@ -75,7 +76,7 @@ const navigationGroups = [
     title: "Practicar",
     items: [
       { name: "Casos clínicos", icon: Stethoscope },
-      { name: "Evaluaciones", icon: ClipboardList, soon: true },
+      { name: "Evaluaciones", icon: ClipboardList },
     ],
   },
   {
@@ -408,6 +409,8 @@ export default function Dashboard() {
 
         {activeSection === "Aprendizaje" && <Learning />}
 
+        {activeSection === "Evaluaciones" && <Evaluation />}
+
         {activeSection === "Anatomía 3D" && (
           <Suspense fallback={<div className="dashboard-loading">Cargando modelo 3D…</div>}>
             <Anatomy3D />
@@ -418,6 +421,7 @@ export default function Dashboard() {
 
         {activeSection !== "Inicio" &&
           activeSection !== "Aprendizaje" &&
+          activeSection !== "Evaluaciones" &&
           activeSection !== "Anatomía 3D" &&
           activeSection !== "Casos clínicos" && (
             <section className="dashboard-placeholder">
