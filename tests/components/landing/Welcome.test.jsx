@@ -39,10 +39,14 @@ describe("Welcome", () => {
       "Aprendizaje",
       "Anatomía 3D",
       "Casos clínicos",
+      "Evaluaciones",
     ]);
-    expect(within(modules).getByText("Tutor IA")).toBeTruthy();
-    expect(within(modules).getByText("Evaluaciones")).toBeTruthy();
-    expect(within(modules).getByText("Mi progreso")).toBeTruthy();
+
+    const upcoming = within(modules).getByText("En desarrollo").parentElement;
+    expect(within(upcoming).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Tutor IA",
+      "Mi progreso",
+    ]);
   });
 
   it("explains how to start in four steps", () => {

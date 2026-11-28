@@ -81,7 +81,8 @@ describe("Dashboard", () => {
     expect(screen.getByRole("group", { name: "Aprender" })).toBeTruthy();
     expect(screen.getByRole("group", { name: "Practicar" })).toBeTruthy();
     expect(screen.getByRole("group", { name: "Acompañamiento" })).toBeTruthy();
-    expect(nav("Evaluaciones (pronto)")).toBeTruthy();
+    expect(nav("Evaluaciones")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Evaluaciones (pronto)" })).toBeNull();
     expect(nav("Tutor IA (pronto)")).toBeTruthy();
     expect(nav("Mi progreso (pronto)")).toBeTruthy();
   });
@@ -99,6 +100,9 @@ describe("Dashboard", () => {
 
     await user.click(nav("Casos clínicos"));
     expect(screen.getByText("Simulación clínica")).toBeTruthy();
+
+    await user.click(nav("Evaluaciones"));
+    expect(screen.getByText("Evaluación de conocimientos")).toBeTruthy();
   });
 
   it("opens a module from its card on the home page", async () => {
