@@ -145,6 +145,7 @@ export default function CaseModelViewer({
         Pathological_Nodule: {
           position: model.nodule.position,
           scale: model.nodule.scale,
+          irregular: true,
         },
       }),
     };

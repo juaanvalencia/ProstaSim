@@ -70,7 +70,11 @@ export default function CaseSession({
     examRequested && examStage === "done"
       ? gradePalpation(palpation, palpationAnswers)
       : null;
-  const revealedByPendingExam = examPending && model.revealedBy === "dre";
+  // The DRE finding stays hidden only until the student touches the model: while
+  // palpating ("form") the model shows what the finger reaches, so the student can
+  // describe it. The written result still waits until the findings are recorded.
+  const revealedByPendingExam =
+    examPending && examStage === "pending" && model.revealedBy === "dre";
   const modelRevealed =
     (requestedIds.includes(model.revealedBy) && !revealedByPendingExam) ||
     providedIds.includes(model.revealedBy);

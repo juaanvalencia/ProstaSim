@@ -3,6 +3,10 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Html, OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { ORGAN_NAMES, VIEWS } from "./anatomyData";
+import { roughenGeometry } from "./surfaceRelief";
+
+// Bump height of an irregular surface, as a fraction of the organ's radius.
+const NODULE_RELIEF = 0.22;
 import "./Anatomy3D.css";
 
 
@@ -58,6 +62,7 @@ function Model({
         const original = {
           position: object.position.clone(),
           scale: object.scale.clone(),
+          geometries: [],
         };
 
         if (transform.position) {
@@ -68,6 +73,15 @@ function Model({
           object.scale.copy(original.scale).multiplyScalar(transform.scale);
         }
 
+        // Irregular surface (e.g. a hard nodule), so it looks rough, not like a smooth ball.
+        if (transform.irregular) {
+          object.traverse((mesh) => {
+            if (!mesh.isMesh) return;
+            original.geometries.push({ mesh, geometry: mesh.geometry });
+            mesh.geometry = roughenGeometry(mesh.geometry, NODULE_RELIEF);
+          });
+        }
+
         return { object, original };
       })
       .filter(Boolean);
@@ -76,6 +90,10 @@ function Model({
       touched.forEach(({ object, original }) => {
         object.position.copy(original.position);
         object.scale.copy(original.scale);
+        original.geometries.forEach(({ mesh, geometry }) => {
+          mesh.geometry.dispose();
+          mesh.geometry = geometry;
+        });
       });
     };
   }, [model, transforms]);
