@@ -37,11 +37,16 @@ const AVAILABLE_MODULES = [
     icon: ClipboardList,
     color: "var(--m3)",
   },
+  {
+    title: "Mi progreso",
+    description: "Consulta tus resultados en casos clínicos y evaluaciones.",
+    icon: TrendingUp,
+    color: "var(--m4)",
+  },
 ];
 
 const UPCOMING_MODULES = [
   { title: "Tutor IA", icon: Brain },
-  { title: "Mi progreso", icon: TrendingUp },
 ];
 
 const STEPS = [
