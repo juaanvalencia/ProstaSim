@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
-import { ChevronDown, Focus, Layers, ScanSearch } from "lucide-react";
+import { ChevronDown, Focus, Hand, Layers, ScanSearch } from "lucide-react";
 
 import AnatomyScene from "../../anatomy/AnatomyScene";
 import { DEFAULT_VISIBILITY, ORGANOS } from "../../anatomy/anatomyData";
@@ -20,6 +20,11 @@ const CAMERA_POSITIONS = {
   posterior: new THREE.Vector3(0, 0.005, -0.13),
   reset: new THREE.Vector3(0.085, 0.05, 0.1),
 };
+
+const REFERENCE_CAPTION =
+  "Modelo de referencia con las zonas de la próstata. Solicita las pruebas adecuadas para ver los hallazgos del caso.";
+const PALPATING_CAPTION =
+  "Estás palpando la cara posterior: el modelo muestra lo que alcanza el dedo.";
 
 const CASE_VIEWS = [
   { id: "frontal", label: "Frontal" },
@@ -106,6 +111,7 @@ export default function CaseModelViewer({
   model,
   revealed,
   examActive = false,
+  palpating = false,
   showHotspot = false,
   onPalpate,
   stageRef,
@@ -150,6 +156,13 @@ export default function CaseModelViewer({
       }),
     };
   }, [model, revealed]);
+
+  // While palpating, the model shows only what the finger reaches: if nothing
+  // appears, the posterior surface feels smooth. The written finding waits until
+  // the student records what they felt.
+  let caption = REFERENCE_CAPTION;
+  if (palpating) caption = PALPATING_CAPTION;
+  else if (revealed) caption = model.finding;
 
   const organInfo = ORGANOS.find((organ) => organ.meshName === selectedOrgan);
   const zoneInfo = PROSTATE_ZONES.find((zone) => zone.id === selectedZone);
@@ -267,13 +280,9 @@ export default function CaseModelViewer({
         </div>
       )}
 
-      <div className={`case-viewer-finding ${revealed ? "revealed" : ""}`}>
-        <ScanSearch size={16} />
-        <p>
-          {revealed
-            ? model.finding
-            : "Modelo de referencia con las zonas de la próstata. Solicita las pruebas adecuadas para ver los hallazgos del caso."}
-        </p>
+      <div className={`case-viewer-finding ${revealed && !palpating ? "revealed" : ""}`}>
+        {palpating ? <Hand size={16} /> : <ScanSearch size={16} />}
+        <p>{caption}</p>
       </div>
     </div>
   );

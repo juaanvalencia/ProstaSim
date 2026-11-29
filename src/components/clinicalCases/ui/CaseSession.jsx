@@ -266,6 +266,7 @@ export default function CaseSession({
             model={model}
             revealed={modelRevealed}
             examActive={examPending}
+            palpating={examPending && examStage === "form"}
             showHotspot={showHotspot}
             onPalpate={startExam}
             stageRef={setStageEl}
