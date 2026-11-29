@@ -1,0 +1,400 @@
+/* =====================================
+   TUTOR IA - uses the shared theme tokens (src/styles/theme.css)
+===================================== */
+
+.tutor-container {
+  width: 100%;
+  max-width: 1150px;
+  margin: 0 auto;
+  padding-bottom: 35px;
+}
+
+.tutor-header {
+  margin-bottom: 18px;
+}
+
+.tutor-eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--act);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.tutor-header h2 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 30px;
+}
+
+.tutor-header > p {
+  max-width: 700px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.tutor-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  color: var(--ink);
+  background: var(--warn-s);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tutor-notice svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--warn);
+}
+
+.tutor-picker-intro {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.tutor-case-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tutor-case {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  color: var(--ink);
+  background: var(--surf);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tutor-case:hover {
+  border-color: var(--act);
+}
+
+.tutor-case:focus-visible,
+.tutor-change:focus-visible,
+.tutor-suggestions button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.tutor-case > svg:first-child {
+  flex-shrink: 0;
+  color: var(--act);
+}
+
+.tutor-case > svg:last-child {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.tutor-case span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tutor-case strong {
+  font-size: 14px;
+}
+
+.tutor-case small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tutor-case.is-general {
+  background: var(--soft);
+}
+
+.tutor-topic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tutor-topic-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tutor-topic-label svg {
+  color: var(--act);
+}
+
+.tutor-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tutor-change:hover {
+  background: var(--alt);
+}
+
+.tutor-chat {
+  display: flex;
+  flex-direction: column;
+  background: var(--surf);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.tutor-messages {
+  min-height: 320px;
+  max-height: 60vh;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.tutor-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 30px 10px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.tutor-empty svg {
+  color: var(--act);
+}
+
+.tutor-empty p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.tutor-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tutor-suggestions button {
+  padding: 8px 14px;
+  color: var(--ink);
+  background: var(--alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tutor-suggestions button:hover:not(:disabled) {
+  border-color: var(--act);
+}
+
+.tutor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tutor-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.tutor-message.is-user {
+  flex-direction: row-reverse;
+}
+
+.tutor-avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--act);
+  background: var(--soft);
+  border-radius: 50%;
+}
+
+.tutor-bubble {
+  max-width: min(680px, 85%);
+  padding: 10px 14px;
+  background: var(--alt);
+  border-radius: var(--radius-md);
+}
+
+.tutor-message.is-user .tutor-bubble {
+  background: var(--soft);
+}
+
+.tutor-author {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--act);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.tutor-bubble p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tutor-bubble .tutor-typing {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.tutor-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 18px 12px;
+  padding: 10px 14px;
+  color: var(--ink);
+  background: var(--warn-s);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.tutor-error button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tutor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+}
+
+.tutor-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tutor-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: var(--alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.tutor-form textarea:focus {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.tutor-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tutor-form-footer small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tutor-send {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 18px;
+  color: var(--cta-ink);
+  background: var(--cta);
+  border: none;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tutor-send:hover:not(:disabled) {
+  background: var(--cta-hover);
+}
+
+.tutor-send:disabled,
+.tutor-suggestions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .tutor-header h2 {
+    font-size: 24px;
+  }
+
+  .tutor-messages {
+    padding: 12px;
+  }
+
+  .tutor-bubble {
+    max-width: 100%;
+  }
+}

@@ -25,6 +25,7 @@ import Learning from "./components/learning/Learning.jsx";
 import ClinicalCases from "./components/clinicalCases/ui/ClinicalCases.jsx";
 import Evaluation from "./components/Evaluations/Evaluation.jsx";
 import Progress from "./components/progress/Progress";
+import Tutor from "./components/tutor/Tutor.jsx";
 import "./Dashboard.css";
 
 // The 3D module (Three.js) is heavy: load it only when the section is opened.
@@ -83,7 +84,7 @@ const navigationGroups = [
   {
     title: "Acompañamiento",
     items: [
-      { name: "Tutor IA", icon: Brain, soon: true },
+      { name: "Tutor IA", icon: Brain },
       { name: "Mi progreso", icon: TrendingUp },
     ],
   },
@@ -421,36 +422,7 @@ export default function Dashboard() {
 
         {activeSection === "Casos clínicos" && <ClinicalCases />}
 
-        {activeSection !== "Inicio" &&
-          activeSection !== "Aprendizaje" &&
-          activeSection !== "Evaluaciones" &&
-          activeSection !== "Mi progreso" &&
-          activeSection !== "Anatomía 3D" &&
-          activeSection !== "Casos clínicos" && (
-            <section className="dashboard-placeholder">
-              <div className="dashboard-placeholder-icon">
-                {activeSection === "Tutor IA" && <Brain size={35} />}
-                {activeSection === "Evaluaciones" && <ClipboardList size={35} />}
-                {activeSection === "Mi progreso" && <TrendingUp size={35} />}
-              </div>
-
-              <span className="dashboard-eyebrow">PROSTA-SIM</span>
-              <h2>{activeSection}</h2>
-
-              <p>
-                Este módulo se encuentra en fase de desarrollo.
-                Próximamente estará disponible con sus funcionalidades
-                educativas e interactivas.
-              </p>
-
-              <button
-                className="dashboard-back-button"
-                onClick={() => selectSection("Inicio")}
-              >
-                Volver al inicio
-              </button>
-            </section>
-          )}
+        {activeSection === "Tutor IA" && <Tutor />}
 
         <footer className="dashboard-footer">
           PROSTA-SIM · Plataforma de aprendizaje y simulación educativa

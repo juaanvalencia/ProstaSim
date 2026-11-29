@@ -43,11 +43,16 @@ const AVAILABLE_MODULES = [
     icon: TrendingUp,
     color: "var(--m4)",
   },
+  {
+    title: "Tutor IA",
+    description: "Pregunta tus dudas a un tutor con inteligencia artificial basado en los contenidos.",
+    icon: Brain,
+    color: "var(--m1)",
+  },
 ];
 
-const UPCOMING_MODULES = [
-  { title: "Tutor IA", icon: Brain },
-];
+// Modules still under construction (none right now); the list hides itself when empty.
+const UPCOMING_MODULES = [];
 
 const STEPS = [
   {
@@ -163,6 +168,7 @@ export default function Welcome() {
             ))}
           </ul>
 
+          {UPCOMING_MODULES.length > 0 && (
           <div className="welcome-upcoming">
             <p>En desarrollo</p>
             <ul>
@@ -174,6 +180,7 @@ export default function Welcome() {
               ))}
             </ul>
           </div>
+          )}
         </section>
 
         <section
