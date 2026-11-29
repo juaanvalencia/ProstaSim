@@ -5,9 +5,10 @@ import userEvent from "@testing-library/user-event";
 
 // The 3D viewer needs WebGL, which the test browser does not have.
 vi.mock("../../../../src/components/clinicalCases/ui/CaseModelViewer", () => ({
-  default: ({ revealed, showHotspot, onPalpate }) => (
+  default: ({ revealed, palpating, showHotspot, onPalpate }) => (
     <div>
       <p>Modelo 3D {revealed ? "con hallazgo" : "sin hallazgo"}</p>
+      {palpating && <p>Modelo en palpación</p>}
       {showHotspot && <button onClick={onPalpate}>Punto de palpación</button>}
     </div>
   ),
@@ -233,6 +234,7 @@ describe("CaseSession", () => {
 
     expect(screen.getByText("Toca el punto marcado en el modelo.")).toBeTruthy();
     expect(screen.queryByText("Nódulo duro")).toBeNull();
+    expect(screen.queryByText("Modelo en palpación")).toBeNull();
 
     await click(user, /Siguiente/);
     expect(screen.getByRole("alert").textContent).toContain("Completa el tacto rectal");
@@ -240,6 +242,7 @@ describe("CaseSession", () => {
     await click(user, "Punto de palpación");
     // While palpating, the model shows what the finger reaches; the written result stays hidden.
     expect(screen.getByText("Modelo 3D con hallazgo")).toBeTruthy();
+    expect(screen.getByText("Modelo en palpación")).toBeTruthy();
     expect(screen.queryByText("Nódulo duro")).toBeNull();
     const register = screen.getByRole("button", { name: /Registrar hallazgos/ });
     expect(register.disabled).toBe(true);
@@ -251,6 +254,7 @@ describe("CaseSession", () => {
     expect(screen.getByText("Correcto: Dura", { exact: false })).toBeTruthy();
     expect(screen.getByText("Nódulo duro")).toBeTruthy();
     expect(screen.getByText("Modelo 3D con hallazgo")).toBeTruthy();
+    expect(screen.queryByText("Modelo en palpación")).toBeNull();
 
     // The PSA is also needed: it is provided once before moving on.
     await click(user, /Siguiente/);
