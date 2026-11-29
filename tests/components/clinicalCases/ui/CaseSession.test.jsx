@@ -238,6 +238,9 @@ describe("CaseSession", () => {
     expect(screen.getByRole("alert").textContent).toContain("Completa el tacto rectal");
 
     await click(user, "Punto de palpación");
+    // While palpating, the model shows what the finger reaches; the written result stays hidden.
+    expect(screen.getByText("Modelo 3D con hallazgo")).toBeTruthy();
+    expect(screen.queryByText("Nódulo duro")).toBeNull();
     const register = screen.getByRole("button", { name: /Registrar hallazgos/ });
     expect(register.disabled).toBe(true);
 
