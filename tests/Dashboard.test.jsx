@@ -8,6 +8,10 @@ const auth = vi.hoisted(() => ({ current: null }));
 
 vi.mock("../src/context/AuthContext", () => ({ useAuth: () => auth.current }));
 vi.mock("../src/components/anatomy/Anatomy3D.jsx", () => ({ default: () => <p>Visor de anatomía</p> }));
+vi.mock("../src/services/evaluationProgressService", () => ({
+  getEvaluationAttempts: vi.fn(async () => ({ data: [], error: null })),
+  saveEvaluationAttempt: vi.fn(async () => ({ error: null })),
+}));
 vi.mock("../src/services/clinicalCasesService", () => ({
   getCaseAttempts: vi.fn(async () => ({ data: [], error: null })),
   saveCaseAttempt: vi.fn(),
@@ -84,7 +88,8 @@ describe("Dashboard", () => {
     expect(nav("Evaluaciones")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Evaluaciones (pronto)" })).toBeNull();
     expect(nav("Tutor IA (pronto)")).toBeTruthy();
-    expect(nav("Mi progreso (pronto)")).toBeTruthy();
+    expect(nav("Mi progreso")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Mi progreso (pronto)" })).toBeNull();
   });
 
   it("opens each available module from the menu", async () => {
@@ -103,6 +108,9 @@ describe("Dashboard", () => {
 
     await user.click(nav("Evaluaciones"));
     expect(screen.getByText("Evaluación de conocimientos")).toBeTruthy();
+
+    await user.click(nav("Mi progreso"));
+    expect(screen.getByText("TU RECORRIDO")).toBeTruthy();
   });
 
   it("opens a module from its card on the home page", async () => {

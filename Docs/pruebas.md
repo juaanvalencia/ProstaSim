@@ -41,7 +41,8 @@ Supabase y el lienzo 3D se reemplazan por simuladores. Así, las pruebas no toca
 | `tests/components/learning` | Las seis unidades de aprendizaje y la navegación entre ellas |
 | `tests/components/anatomy` | Los datos de los órganos contra el modelo 3D, las vistas de cámara, la selección, la visibilidad y la opacidad |
 | `tests/components/clinicalCases` | La generación de pacientes, la calificación, el examen físico y el recorrido completo de un caso, desde el paciente hasta la retroalimentación |
-| `tests/components/Evaluations` | Las diez preguntas de la evaluación, una sola respuesta por pregunta, la nota de 1.0 a 5.0 y que se apruebe desde 3.0 |
+| `tests/components/Evaluations` | Las diez preguntas de la evaluación, una sola respuesta por pregunta, la nota de 1.0 a 5.0, que se apruebe desde 3.0 y que el resultado se guarde en Mi progreso (o avise si no se pudo) |
+| `tests/components/progress` | El resumen de Mi progreso: casos completados, promedios, barras de avance, los últimos cinco intentos y los avisos cuando no se pueden cargar los datos |
 | `tests/components/landing`, `profile`, `theme`, `tests/Dashboard.test.jsx` | La página de bienvenida, el menú de perfil, el selector de tema y el panel principal con su menú colapsable |
 
 Las pruebas de casos clínicos recorren todas las plantillas automáticamente. Por eso, cuando se agrega un caso nuevo, queda cubierto sin escribir pruebas adicionales.

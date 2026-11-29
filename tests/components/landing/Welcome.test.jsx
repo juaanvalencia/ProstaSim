@@ -40,12 +40,12 @@ describe("Welcome", () => {
       "Anatomía 3D",
       "Casos clínicos",
       "Evaluaciones",
+      "Mi progreso",
     ]);
 
     const upcoming = within(modules).getByText("En desarrollo").parentElement;
     expect(within(upcoming).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "Tutor IA",
-      "Mi progreso",
     ]);
   });
 

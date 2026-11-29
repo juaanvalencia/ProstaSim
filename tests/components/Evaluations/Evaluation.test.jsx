@@ -1,8 +1,16 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+// Same object on every render, like the real context's user state.
+const auth = vi.hoisted(() => ({ user: { id: "user-1" } }));
+vi.mock("../../../src/context/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("../../../src/services/evaluationProgressService", () => ({
+  saveEvaluationAttempt: vi.fn(),
+}));
+
+import { saveEvaluationAttempt } from "../../../src/services/evaluationProgressService";
 import Evaluation from "../../../src/components/Evaluations/Evaluation.jsx";
 
 // Correct option of each of the 10 questions, in order.
@@ -47,7 +55,13 @@ async function answerAll(user, correctCount) {
 
 const finish = (user) => user.click(screen.getByRole("button", { name: /Finalizar evaluación/ }));
 const result = () => screen.getByRole("status");
+const SAVED = "Resultado guardado en Mi progreso.";
+const NOT_SAVED = "No se pudo guardar el resultado.";
 
+beforeEach(() => {
+  vi.clearAllMocks();
+  saveEvaluationAttempt.mockResolvedValue({ error: null });
+});
 afterEach(cleanup);
 
 describe("Evaluation", () => {
@@ -119,5 +133,40 @@ describe("Evaluation", () => {
     await answerAll(user, 10);
     await finish(user);
     expect(result().textContent).toContain("Resultado: 10 de 10 respuestas correctas");
+  });
+
+  it("saves the result of the student in Mi progreso", async () => {
+    const user = renderEvaluation();
+
+    await answerAll(user, 8);
+    await finish(user);
+
+    expect(saveEvaluationAttempt).toHaveBeenCalledWith({
+      userId: "user-1",
+      correctAnswers: 8,
+      totalQuestions: 10,
+      grade: "4.2",
+    });
+    expect(await screen.findByText(SAVED)).toBeTruthy();
+  });
+
+  it("keeps the result on screen when it cannot be saved", async () => {
+    saveEvaluationAttempt.mockResolvedValue({ error: { message: "sin tabla" } });
+    const user = renderEvaluation();
+
+    await answerAll(user, 10);
+    await finish(user);
+
+    expect(await screen.findByText(NOT_SAVED)).toBeTruthy();
+    expect(result().textContent).toContain("5.0");
+  });
+
+  it("reports a lost connection as a failed save", async () => {
+    saveEvaluationAttempt.mockRejectedValue(new Error("sin conexión"));
+    const user = renderEvaluation();
+
+    await finish(user);
+
+    expect(await screen.findByText(NOT_SAVED)).toBeTruthy();
   });
 });
