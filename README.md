@@ -13,9 +13,67 @@ Plataforma web de aprendizaje y simulación educativa sobre la próstata y sus p
 | Aprendizaje | Contenidos educativos organizados por temas | Implementado |
 | Anatomía 3D | Exploración de las estructuras anatómicas de la próstata | Implementado |
 | Casos clínicos | Escenarios clínicos ficticios con toma de decisiones | Implementado |
-| Tutor IA | Acompañamiento educativo asistido por inteligencia artificial | En desarrollo |
-| Evaluaciones | Medición de conocimientos adquiridos | En desarrollo |
-| Mi progreso | Seguimiento del avance académico del estudiante | En desarrollo |
+| Evaluaciones | Medición de conocimientos adquiridos | Implementado |
+| Mi progreso | Seguimiento del avance académico del estudiante | Implementado |
+| Tutor IA | Explicación del razonamiento de los casos clínicos y dudas sobre el curso | Interfaz implementada; pendiente la conexión con el servicio de IA |
+
+## Flujo de uso
+
+```mermaid
+flowchart TB
+    subgraph acceso["🔐 Acceso"]
+        direction LR
+        A(["🏠 Bienvenida"]) --> B{"¿Tiene cuenta?"}
+        B -- No --> C["📝 Registro"]
+        B -- Sí --> D["🔑 Inicio de sesión"]
+        C --> D
+    end
+
+    D --> E(["📊 Panel de inicio"])
+
+    subgraph aprender["📚 Aprender"]
+        direction TB
+        F["📖 Aprendizaje"]
+        G["🫀 Anatomía 3D"]
+    end
+
+    subgraph practicar["🩺 Practicar"]
+        direction TB
+        H["🩺 Casos clínicos"]
+        I["✅ Evaluaciones"]
+    end
+
+    subgraph acompanamiento["🤝 Acompañamiento"]
+        direction TB
+        J["🤖 Tutor IA"]
+        M["📈 Mi progreso"]
+    end
+
+    E --> aprender & practicar & acompanamiento
+
+    H -. guarda el intento .-> DB[("🗄️ Supabase")]
+    I -. guarda el resultado .-> DB
+    DB -. alimenta .-> M
+
+    classDef access fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E
+    classDef home fill:#EDE9FE,stroke:#7C3AED,color:#3B0764,stroke-width:2px
+    classDef learn fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    classDef practice fill:#FEF3C7,stroke:#D97706,color:#78350F
+    classDef support fill:#FCE7F3,stroke:#DB2777,color:#831843
+    classDef data fill:#F1F5F9,stroke:#475569,color:#0F172A
+
+    class A,B,C,D access
+    class E home
+    class F,G learn
+    class H,I practice
+    class J,M support
+    class DB data
+
+    style acceso fill:#F0F9FF,stroke:#0284C7,stroke-dasharray:4 3,color:#0C4A6E
+    style aprender fill:#F0FDF4,stroke:#16A34A,stroke-dasharray:4 3,color:#14532D
+    style practicar fill:#FFFBEB,stroke:#D97706,stroke-dasharray:4 3,color:#78350F
+    style acompanamiento fill:#FDF2F8,stroke:#DB2777,stroke-dasharray:4 3,color:#831843
+```
 
 ## Tecnologías
 
@@ -79,12 +137,29 @@ src/
 ├── Dashboard.jsx            # Panel principal y navegación entre módulos
 ├── context/                 # Estado de la sesión
 ├── pages/                   # Inicio de sesión y registro
-├── services/                # Única capa que se comunica con Supabase
+├── services/                # Comunicación con Supabase y con el Tutor IA
 └── components/
+    ├── landing/             # Página de bienvenida
     ├── learning/            # Aprendizaje
     ├── anatomy/             # Anatomía 3D
-    └── clinicalCases/       # Casos clínicos (ui, logic y data)
+    ├── clinicalCases/       # Casos clínicos (ui, logic y data)
+    ├── Evaluations/         # Evaluaciones
+    ├── progress/            # Mi progreso
+    └── tutor/               # Tutor IA
+tests/                       # Pruebas automáticas; replica la estructura de src/
+supabase/                    # Scripts SQL de las tablas
 ```
+
+## Pruebas
+
+Las pruebas automáticas usan Vitest y Testing Library, y están en la carpeta `tests/`, que replica la estructura de `src/`.
+
+```bash
+npm test                 # Ejecuta todas las pruebas
+npm run test:coverage    # Ejecuta las pruebas y genera el reporte de cobertura
+```
+
+Las pruebas no se conectan a Supabase: usan un cliente simulado (`tests/helpers/fakeSupabase.js`). El detalle está en [`Docs/pruebas.md`](Docs/pruebas.md).
 
 ## Documentación
 
@@ -97,11 +172,8 @@ La aplicación no tiene un backend propio: el frontend se comunica directamente 
 - **Autenticación:** se usa Supabase Auth. Los usuarios se almacenan en `auth.users` y el nombre completo se guarda en los metadatos del usuario al registrarse.
 - **Tabla `profiles`:** contiene la información de perfil de cada estudiante y se consulta por el `id` del usuario autenticado.
 - **Tabla `clinical_case_attempts`:** guarda cada intento de un caso clínico. Se crea con el script `supabase/clinical_case_attempts.sql`.
+- **Tabla `evaluation_attempts`:** guarda el resultado de cada evaluación. Se crea con el script `supabase/evaluation_attempts.sql`.
+- Mi progreso consulta estas dos tablas para mostrar el avance del estudiante.
 - **Seguridad:** como la clave pública viaja en el frontend, cada tabla debe tener habilitado Row Level Security (RLS) con políticas que limiten a cada estudiante a su propia información.
 
 Los contenidos de Aprendizaje y las plantillas de Casos clínicos están en archivos de datos dentro de cada módulo.
-
-## Próximos pasos
-
-- Registrar los resultados de las actividades en la base de datos para alimentar el módulo Mi progreso.
-- Versionar el esquema de la base de datos mediante migraciones de Supabase dentro del repositorio.
