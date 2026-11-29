@@ -199,6 +199,21 @@
   color: var(--warn);
 }
 
+.evaluation-save-status {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.evaluation-save-status.is-saved {
+  color: var(--act);
+}
+
+.evaluation-save-status.is-error {
+  color: var(--warn);
+}
+
 @media (max-width: 480px) {
   .evaluation-header h2 {
     font-size: 24px;

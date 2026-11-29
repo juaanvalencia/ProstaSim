@@ -24,6 +24,7 @@ import ProfileMenu from "./components/profile/ProfileMenu.jsx";
 import Learning from "./components/learning/Learning.jsx";
 import ClinicalCases from "./components/clinicalCases/ui/ClinicalCases.jsx";
 import Evaluation from "./components/Evaluations/Evaluation.jsx";
+import Progress from "./components/progress/Progress";
 import "./Dashboard.css";
 
 // The 3D module (Three.js) is heavy: load it only when the section is opened.
@@ -83,7 +84,7 @@ const navigationGroups = [
     title: "Acompañamiento",
     items: [
       { name: "Tutor IA", icon: Brain, soon: true },
-      { name: "Mi progreso", icon: TrendingUp, soon: true },
+      { name: "Mi progreso", icon: TrendingUp },
     ],
   },
 ];
@@ -410,6 +411,7 @@ export default function Dashboard() {
         {activeSection === "Aprendizaje" && <Learning />}
 
         {activeSection === "Evaluaciones" && <Evaluation />}
+        {activeSection === "Mi progreso" && <Progress onNavigate={selectSection} />}
 
         {activeSection === "Anatomía 3D" && (
           <Suspense fallback={<div className="dashboard-loading">Cargando modelo 3D…</div>}>
@@ -422,6 +424,7 @@ export default function Dashboard() {
         {activeSection !== "Inicio" &&
           activeSection !== "Aprendizaje" &&
           activeSection !== "Evaluaciones" &&
+          activeSection !== "Mi progreso" &&
           activeSection !== "Anatomía 3D" &&
           activeSection !== "Casos clínicos" && (
             <section className="dashboard-placeholder">
