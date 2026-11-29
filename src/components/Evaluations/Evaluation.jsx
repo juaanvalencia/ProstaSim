@@ -2,6 +2,8 @@ import { useState } from "react";
 import { CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
 
 import "./Evaluation.css";
+import { useAuth } from "../../context/AuthContext";
+import { saveEvaluationAttempt } from "../../services/evaluationProgressService";
 
 const questions = [
   {
@@ -92,9 +94,11 @@ const questions = [
 ];
 
 export default function Evaluation() {
+  const { user } = useAuth();
   const [answers, setAnswers] = useState({});
   const [score, setScore] = useState(null);
   const [grade, setGrade] = useState(null);
+  const [saveStatus, setSaveStatus] = useState("idle");
 
   const handleSelect = (questionIndex, option) => {
     setAnswers((prevAnswers) => ({
@@ -103,7 +107,7 @@ export default function Evaluation() {
     }));
   };
 
-  const calculateScore = () => {
+  const calculateScore = async () => {
     let correctAnswers = 0;
 
     questions.forEach((question, index) => {
@@ -117,6 +121,19 @@ export default function Evaluation() {
     const finalGrade = (1 + (correctAnswers / questions.length) * 4).toFixed(1);
 
     setGrade(finalGrade);
+
+    setSaveStatus("saving");
+    try {
+      const { error } = await saveEvaluationAttempt({
+        userId: user.id,
+        correctAnswers,
+        totalQuestions: questions.length,
+        grade: finalGrade,
+      });
+      setSaveStatus(error ? "error" : "saved");
+    } catch {
+      setSaveStatus("error");
+    }
   };
 
   const passed = grade >= 3.0;
@@ -182,6 +199,11 @@ export default function Evaluation() {
                 ? "Aprobaste la evaluación."
                 : "Debes repasar el contenido del módulo de aprendizaje."}
             </p>
+            <small className={`evaluation-save-status is-${saveStatus}`} aria-live="polite">
+              {saveStatus === "saving" && "Guardando resultado..."}
+              {saveStatus === "saved" && "Resultado guardado en Mi progreso."}
+              {saveStatus === "error" && "No se pudo guardar el resultado."}
+            </small>
           </div>
         </div>
       )}
