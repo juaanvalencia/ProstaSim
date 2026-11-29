@@ -30,7 +30,7 @@ describe("Welcome", () => {
     expect(screen.getByText(/No diagnostica ni reemplaza a un profesional/)).toBeTruthy();
   });
 
-  it("lists the available modules and the ones in development", () => {
+  it("lists every module as available, with no modules in development", () => {
     renderWelcome();
 
     const modules = screen.getByRole("region", { name: "Lo que puedes hacer hoy" });
@@ -41,12 +41,9 @@ describe("Welcome", () => {
       "Casos clínicos",
       "Evaluaciones",
       "Mi progreso",
-    ]);
-
-    const upcoming = within(modules).getByText("En desarrollo").parentElement;
-    expect(within(upcoming).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "Tutor IA",
     ]);
+    expect(within(modules).queryByText("En desarrollo")).toBeNull();
   });
 
   it("explains how to start in four steps", () => {

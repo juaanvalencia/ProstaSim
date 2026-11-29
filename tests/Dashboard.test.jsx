@@ -8,6 +8,7 @@ const auth = vi.hoisted(() => ({ current: null }));
 
 vi.mock("../src/context/AuthContext", () => ({ useAuth: () => auth.current }));
 vi.mock("../src/components/anatomy/Anatomy3D.jsx", () => ({ default: () => <p>Visor de anatomía</p> }));
+vi.mock("../src/components/tutor/Tutor.jsx", () => ({ default: () => <p>Chat del tutor</p> }));
 vi.mock("../src/services/evaluationProgressService", () => ({
   getEvaluationAttempts: vi.fn(async () => ({ data: [], error: null })),
   saveEvaluationAttempt: vi.fn(async () => ({ error: null })),
@@ -79,7 +80,7 @@ describe("Dashboard", () => {
     expect(screen.getByText("¡Bienvenido, ana@correo.com!")).toBeTruthy();
   });
 
-  it("groups the menu and marks the modules that are not built yet", () => {
+  it("groups the menu and shows every module as available", () => {
     renderDashboard();
 
     expect(screen.getByRole("group", { name: "Aprender" })).toBeTruthy();
@@ -87,7 +88,8 @@ describe("Dashboard", () => {
     expect(screen.getByRole("group", { name: "Acompañamiento" })).toBeTruthy();
     expect(nav("Evaluaciones")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Evaluaciones (pronto)" })).toBeNull();
-    expect(nav("Tutor IA (pronto)")).toBeTruthy();
+    expect(nav("Tutor IA")).toBeTruthy();
+    expect(screen.queryByText("Pronto")).toBeNull();
     expect(nav("Mi progreso")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Mi progreso (pronto)" })).toBeNull();
   });
@@ -111,6 +113,9 @@ describe("Dashboard", () => {
 
     await user.click(nav("Mi progreso"));
     expect(screen.getByText("TU RECORRIDO")).toBeTruthy();
+
+    await user.click(nav("Tutor IA"));
+    expect(screen.getByText("Chat del tutor")).toBeTruthy();
   });
 
   it("opens a module from its card on the home page", async () => {
@@ -119,16 +124,6 @@ describe("Dashboard", () => {
     await user.click(screen.getByRole("heading", { level: 3, name: "Aprendizaje" }));
 
     expect(title()).toBe("Aprendizaje");
-  });
-
-  it("shows a placeholder for a module in development and goes back home", async () => {
-    const user = renderDashboard();
-
-    await user.click(nav("Tutor IA (pronto)"));
-    expect(screen.getByText(/Este módulo se encuentra en fase de desarrollo/)).toBeTruthy();
-
-    await user.click(nav("Volver al inicio"));
-    expect(title()).toBe("Inicio");
   });
 
   it("collapses the menu with the button and with Ctrl+B, and remembers it", async () => {
