@@ -15,7 +15,7 @@ Plataforma web de aprendizaje y simulación educativa sobre la próstata y sus p
 | Casos clínicos | Escenarios clínicos ficticios con toma de decisiones | Implementado |
 | Evaluaciones | Medición de conocimientos adquiridos | Implementado |
 | Mi progreso | Seguimiento del avance académico del estudiante | Implementado |
-| Tutor IA | Explicación del razonamiento de los casos clínicos y dudas sobre el curso | Interfaz implementada; pendiente la conexión con el servicio de IA |
+| Tutor IA | Explicación del razonamiento de los casos clínicos y dudas sobre el curso | Interfaz implementada |
 
 ## Flujo de uso
 
