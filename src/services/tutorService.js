@@ -1,8 +1,5 @@
 import { getSession } from "./authService";
-
-const NOT_CONNECTED_STATUSES = [404, 405];
-const NOT_CONNECTED_MESSAGE =
-  "El Tutor IA todavía no está conectado a un servicio de inteligencia artificial.";
+import { supabase } from "./supabase";
 
 export class TutorError extends Error {
   constructor(message, status) {
@@ -13,12 +10,18 @@ export class TutorError extends Error {
 }
 
 /**
- * Sends a question to the AI tutor and streams the reply.
- * The request goes to our own server (/api/tutor), which holds the AI key.
- * @param {{ question: string, history: {role: "user"|"assistant", text: string}[], caseId?: string | null, onChunk: (text: string) => void, signal?: AbortSignal }} params
- * @returns {Promise<string>} the complete reply
+ * Sends a conversational tutor question to the authenticated Supabase Edge Function.
+ * @param {{ question: string, history: {role: "user"|"assistant", text: string}[], caseId?: string|null, caseTopic?: string|null, onChunk: (text: string) => void, signal?: AbortSignal }} params
+ * @returns {Promise<string>}
  */
-export async function askTutor({ question, history, caseId = null, onChunk, signal }) {
+export async function askTutor({
+  question,
+  history = [],
+  caseId = null,
+  caseTopic = null,
+  onChunk,
+  signal,
+}) {
   const {
     data: { session },
   } = await getSession();
@@ -27,15 +30,10 @@ export async function askTutor({ question, history, caseId = null, onChunk, sign
     throw new TutorError("Inicia sesión para usar el tutor.", 401);
   }
 
-  let response;
+  let result;
   try {
-    response = await fetch("/api/tutor", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`,
-      },
-      body: JSON.stringify({ question, history, caseId }),
+    result = await supabase.functions.invoke("prostate-conversational-tutor", {
+      body: { question, history, caseId, caseTopic },
       signal,
     });
   } catch (error) {
@@ -43,29 +41,25 @@ export async function askTutor({ question, history, caseId = null, onChunk, sign
     throw new TutorError("No fue posible conectarse con el tutor. Revisa tu conexión.", 0);
   }
 
-  // Until the AI backend is deployed, the host has no /api/tutor: it answers 404/405,
-  // or (with a single-page-app fallback) serves index.html instead of the reply.
-  const servedPage = response.headers?.get?.("content-type")?.includes("text/html");
-  if (NOT_CONNECTED_STATUSES.includes(response.status) || (response.ok && servedPage)) {
-    throw new TutorError(NOT_CONNECTED_MESSAGE, response.status);
+  const { data, error } = result;
+  if (error) {
+    if (error.context && typeof error.context.clone === "function") {
+      const details = await error.context.clone().json().catch(() => null);
+      throw new TutorError(
+        details?.error || error.message || "El tutor no está disponible en este momento.",
+        error.context.status,
+      );
+    }
+    if (error?.name === "FunctionsFetchError" || error?.name === "FunctionsRelayError") {
+      throw new TutorError("No fue posible contactar la función del tutor. Revisa la conexión.", 0);
+    }
+    throw new TutorError(error.message || "El tutor no está disponible en este momento.", 0);
   }
 
-  if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    throw new TutorError(body.error ?? "El tutor no está disponible en este momento.", response.status);
+  if (!data?.answer || typeof data.answer !== "string") {
+    throw new TutorError("El tutor no devolvió una respuesta.", 502);
   }
 
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let reply = "";
-
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    const text = decoder.decode(value, { stream: true });
-    reply += text;
-    onChunk(text);
-  }
-
-  return reply;
+  onChunk?.(data.answer);
+  return data.answer;
 }
