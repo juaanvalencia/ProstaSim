@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildCaseVariant, createRandom, createSeed } from "../../../../src/components/clinicalCases/logic/caseVariants";
 import { caseTemplates } from "../../../../src/components/clinicalCases/data/casesData";
 import { gradeCase } from "../../../../src/components/clinicalCases/logic/scoring";
+import realPatients from "../../../../src/components/clinicalCases/data/realPatients.json";
 
 const SEEDS = Array.from({ length: 200 }, (_, index) => index * 7919 + 1);
 
@@ -82,8 +83,12 @@ describe.each(caseTemplates)("buildCaseVariant($id)", (template) => {
         const original = template.questions[index];
         const sortById = (options) => [...options].sort((a, b) => a.id.localeCompare(b.id));
 
+        // Option texts may carry the real patient's values ({densidad}); ids and the
+        // correct answer never change.
         expect(question.correctOptionId).toBe(original.correctOptionId);
-        expect(sortById(question.options)).toEqual(sortById(original.options));
+        expect(sortById(question.options).map((option) => option.id)).toEqual(
+          sortById(original.options).map((option) => option.id)
+        );
       });
     });
   });
@@ -178,6 +183,79 @@ describe("palpation", () => {
     });
 
     expect(sides).toEqual(new Set(["left", "right"]));
+  });
+});
+
+describe("real patients from the PI-CAI dataset", () => {
+  const pooled = caseTemplates.filter((template) => realPatients.cases[template.id]);
+  const fixed = caseTemplates.filter((template) => !realPatients.cases[template.id]);
+  const es = (value, decimals) => value.toFixed(decimals).replace(".", ",");
+
+  it("are used by the four cases that have matching real patients", () => {
+    expect(pooled.map((template) => template.id).sort()).toEqual([
+      "alberto-cancer",
+      "jorge-cancer",
+      "luis-control",
+      "pirads3-indeterminado",
+    ]);
+  });
+
+  it.each(pooled)("gives $id the age, PSA, volume and density of one real patient", (template) => {
+    const studies = new Set();
+
+    SEEDS.forEach((seed) => {
+      const variant = buildCaseVariant(template, seed);
+      const real = realPatients.cases[template.id].find((item) => item.study === variant.realPatient.study);
+      const text = collectStrings(variant.tests).join(" ");
+
+      expect(real).toBeDefined();
+      expect(variant.realPatient.source).toBe("PI-CAI");
+      expect(variant.patient.age).toBe(real.age);
+      expect(text).toContain(`${es(real.psa, 1)} ng/mL`);
+      if (template.id !== "alberto-cancer") {
+        expect(text).toContain(`${es(real.density, 2)} ng/mL/cc`);
+        expect(text).toContain(`volumen ${real.volume} mL`);
+      }
+      studies.add(real.study);
+    });
+
+    expect(studies.size).toBeGreaterThan(5);
+  });
+
+  it.each(fixed)("keeps the written values of $id", (template) => {
+    expect(buildCaseVariant(template, 123).realPatient).toBeNull();
+  });
+
+  it.each(pooled)("does not change the name or answer order stored attempts rely on ($id)", (template) => {
+    SEEDS.slice(0, 20).forEach((seed) => {
+      const withPatients = buildCaseVariant(template, seed);
+      const withoutPatients = buildCaseVariant(template, seed, {});
+
+      expect(withPatients.patient.name).toBe(withoutPatients.patient.name);
+      expect(withPatients.patient.occupation).toBe(withoutPatients.patient.occupation);
+      expect(withPatients.questions.map((q) => q.options.map((o) => o.id))).toEqual(
+        withoutPatients.questions.map((q) => q.options.map((o) => o.id))
+      );
+    });
+  });
+
+  // Every real patient must keep the lesson of the case, so the correct answers stay correct.
+  const LESSONS = {
+    "alberto-cancer": (p) => p.psa > 4.1 && p.volume <= 40,
+    "jorge-cancer": (p) => p.density > 0.15 && p.volume <= 40,
+    "luis-control": (p) => p.density < 0.15 && p.volume >= 50 && p.psa >= 4 && p.psa <= 10,
+    "pirads3-indeterminado": (p) => p.density > 0.2 && p.volume <= 40,
+  };
+
+  it.each(Object.keys(LESSONS))("only includes patients that keep the lesson of %s", (caseId) => {
+    const pool = realPatients.cases[caseId];
+
+    expect(pool.length).toBeGreaterThanOrEqual(15);
+    pool.forEach((patient) => {
+      expect(LESSONS[caseId](patient), `study ${patient.study}`).toBe(true);
+      // Density is shown rounded to two decimals.
+      expect(Math.abs(patient.density - patient.psa / patient.volume)).toBeLessThanOrEqual(0.0051);
+    });
   });
 });
 

@@ -102,6 +102,18 @@ describe("CaseSession", () => {
     expect(screen.getByText("Hipertensión controlada")).toBeTruthy();
   });
 
+  it("says when the clinical values come from a real anonymized patient", () => {
+    renderSession({ ...BASE_CASE, realPatient: { source: "PI-CAI", study: "1000036" } });
+
+    expect(screen.getByText(/paciente real anonimizado del dataset público PI-CAI/)).toBeTruthy();
+  });
+
+  it("does not mention a real patient when the case uses written values", () => {
+    renderSession({ ...BASE_CASE, realPatient: null });
+
+    expect(screen.queryByText(/paciente real anonimizado/)).toBeNull();
+  });
+
   it("shows the requested test result and reveals the 3D finding", async () => {
     const { user } = renderSession();
 
