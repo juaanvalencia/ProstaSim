@@ -15,6 +15,7 @@ import {
 import { caseTemplates } from "../clinicalCases/data/casesData";
 import { askTutor } from "../../services/tutorService";
 import RichText from "./RichText.jsx";
+import { buildCaseContext } from "./caseContext";
 import TutorAI from "../tutorAI/TutorAI.jsx";
 import "./TutorModes.css";
 import "./Tutor.css";
@@ -127,6 +128,7 @@ export default function Tutor() {
         history,
         caseId: selectedCase ? selectedCase.id : null,
         caseTopic: selectedCase?.topic ?? null,
+        caseContext: selectedCase ? buildCaseContext(selectedCase) : null,
         signal: controller.signal,
         onChunk: (chunk) =>
           setMessages((current) => {
@@ -221,7 +223,14 @@ export default function Tutor() {
                     <div className="tutor-bubble">
                       <span className="tutor-author">{message.role === "user" ? "Tú" : "Tutor IA"}</span>
                       {message.text ? (
-                        <p>{message.role === "assistant" ? <RichText text={message.text} /> : message.text}</p>
+                        message.role === "assistant" ? (
+                          // A div, not a p: the reply may contain lists.
+                          <div className="tutor-text">
+                            <RichText text={message.text} />
+                          </div>
+                        ) : (
+                          <p>{message.text}</p>
+                        )
                       ) : (
                         <p className="tutor-typing">Escribiendo…</p>
                       )}

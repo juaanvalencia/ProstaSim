@@ -9,13 +9,15 @@ const corsHeaders = {
 const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 const MAX_BODY_CHARS = 30_000;
 const MAX_HISTORY = 10;
+const MAX_CASE_CONTEXT_CHARS = 8_000;
 
 const systemPrompt = `Eres el tutor conversacional educativo de PROSTA-SIM. Responde siempre en español, con claridad y de forma útil para un estudiante.
 
 REGLAS:
 - Ayuda a comprender anatomía, fisiología, conceptos clínicos y el razonamiento educativo de los casos de PROSTA-SIM.
 - Explica paso a paso cuando te pregunten por el razonamiento; puedes guiar con preguntas y pistas antes de dar una explicación completa.
-- Si recibes el tema de un caso, úsalo solo como contexto general. No inventes síntomas, resultados, antecedentes ni detalles del caso que no se hayan proporcionado. Si faltan datos, dilo y pide que compartan el fragmento educativo pertinente.
+- Si recibes el CASO SELECCIONADO, usa sus datos (son ficticios, de PROSTA-SIM) para explicar el razonamiento del caso: por qué se piden o no ciertas pruebas, cómo se interpretan sus resultados y por qué cada respuesta correcta lo es. No inventes síntomas, resultados, antecedentes ni detalles que no estén en esos datos.
+- Si solo recibes el tema de un caso, úsalo como contexto general; si faltan datos, dilo y pide que compartan el fragmento educativo pertinente.
 - No diagnostiques a personas ni interpretes estudios reales. No recomiendes tratamientos personalizados. Si preguntan por una situación real, recomienda consultar a un profesional de salud.
 - No solicites nombres, identificadores ni datos de pacientes.
 - Si no conoces algo con suficiente certeza, dilo y orienta al estudiante a verificarlo con su material de clase.
@@ -70,7 +72,7 @@ Deno.serve(async (request) => {
     return jsonResponse({ error: "El servicio del tutor aún no está configurado." }, 503);
   }
 
-  let body: { question?: unknown; history?: unknown; caseTopic?: unknown };
+  let body: { question?: unknown; history?: unknown; caseTopic?: unknown; caseContext?: unknown };
   try {
     const rawBody = await request.text();
     if (rawBody.length > MAX_BODY_CHARS) {
@@ -97,9 +99,15 @@ Deno.serve(async (request) => {
       })
     : [];
   const caseTopic = typeof body.caseTopic === "string" ? body.caseTopic.trim().slice(0, 160) : "";
-  const topicContext = caseTopic
-    ? `\n\nTEMA DEL CASO SELECCIONADO: ${caseTopic}. El nombre del tema no aporta otros datos del caso.`
+  // The app sends the case's own data (fictional), so the tutor can explain its reasoning.
+  const caseContext = typeof body.caseContext === "string"
+    ? body.caseContext.trim().slice(0, MAX_CASE_CONTEXT_CHARS)
     : "";
+  const topicContext = caseContext
+    ? `\n\nCASO SELECCIONADO (ficticio, de PROSTA-SIM):\n${caseContext}`
+    : caseTopic
+      ? `\n\nTEMA DEL CASO SELECCIONADO: ${caseTopic}. El nombre del tema no aporta otros datos del caso.`
+      : "";
 
   const model = Deno.env.get("GEMINI_MODEL") || DEFAULT_GEMINI_MODEL;
   let geminiResponse: Response;

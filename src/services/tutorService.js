@@ -11,7 +11,7 @@ export class TutorError extends Error {
 
 /**
  * Sends a conversational tutor question to the authenticated Supabase Edge Function.
- * @param {{ question: string, history: {role: "user"|"assistant", text: string}[], caseId?: string|null, caseTopic?: string|null, onChunk: (text: string) => void, signal?: AbortSignal }} params
+ * @param {{ question: string, history: {role: "user"|"assistant", text: string}[], caseId?: string|null, caseTopic?: string|null, caseContext?: string|null, onChunk: (text: string) => void, signal?: AbortSignal }} params
  * @returns {Promise<string>}
  */
 export async function askTutor({
@@ -19,6 +19,7 @@ export async function askTutor({
   history = [],
   caseId = null,
   caseTopic = null,
+  caseContext = null,
   onChunk,
   signal,
 }) {
@@ -33,7 +34,7 @@ export async function askTutor({
   let result;
   try {
     result = await supabase.functions.invoke("prostate-conversational-tutor", {
-      body: { question, history, caseId, caseTopic },
+      body: { question, history, caseId, caseTopic, caseContext },
       signal,
     });
   } catch (error) {

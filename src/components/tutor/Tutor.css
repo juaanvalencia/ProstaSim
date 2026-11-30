@@ -275,13 +275,34 @@
   letter-spacing: 0.5px;
 }
 
-.tutor-bubble p {
+.tutor-bubble p,
+.tutor-text {
   margin: 0;
   color: var(--ink);
   font-size: 14px;
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Replies with lists are split into paragraphs and lists: space them like text. */
+.tutor-text p + p,
+.tutor-text p + ul,
+.tutor-text p + ol,
+.tutor-text ul + p,
+.tutor-text ol + p {
+  margin-top: 8px;
+}
+
+.tutor-text ul,
+.tutor-text ol {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  white-space: normal;
+}
+
+.tutor-text li + li {
+  margin-top: 4px;
 }
 
 .tutor-bubble .tutor-typing {
