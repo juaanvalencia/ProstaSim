@@ -394,7 +394,7 @@ export const caseTemplates = [
     id: "jorge-cancer",
     patient: {
       names: ["Don Jorge", "Don Mauricio", "Don Andrés", "Don Camilo"],
-      ageRange: [56, 64],
+      ageRange: [60, 68],
       occupations: ["Contador", "Ingeniero civil", "Administrador"],
     },
     topic: "Cáncer de próstata",
@@ -496,10 +496,10 @@ export const caseTemplates = [
         purpose: "Relaciona el PSA con el volumen de la próstata.",
         indicated: true,
         rationale: "Ayuda a saber si el PSA se explica por el tamaño de la glándula.",
-        value: "0,18 ng/mL/cc",
+        value: "0,24 ng/mL/cc (volumen 30 mL)",
         reference: "Mayor a 0,15 aumenta la sospecha",
         status: "alert",
-        note: "Elevada para el volumen de la glándula.",
+        note: "Elevada para una glándula de tamaño normal.",
       },
       {
         id: "ct",
@@ -551,7 +551,7 @@ export const caseTemplates = [
         ],
         options: [
           { id: "a", text: "Presión arterial normal" },
-          { id: "b", text: "Densidad de PSA de 0,18 ng/mL/cc" },
+          { id: "b", text: "Densidad de PSA de 0,24 ng/mL/cc" },
           { id: "c", text: "Antecedente de dislipidemia" },
           { id: "d", text: "Ser asintomático" },
         ],
@@ -591,7 +591,7 @@ export const caseTemplates = [
     id: "luis-control",
     patient: {
       names: ["Don Luis", "Don Álvaro", "Don Rodrigo", "Don Iván"],
-      ageRange: [52, 60],
+      ageRange: [58, 66],
       occupations: ["Comerciante", "Taxista", "Profesor de música"],
     },
     topic: "Cáncer de próstata (sospecha)",
@@ -628,7 +628,7 @@ export const caseTemplates = [
         purpose: "Proteína producida por la próstata; se mide en sangre.",
         indicated: true,
         rationale: "Un PSA levemente elevado debe confirmarse antes de tomar decisiones.",
-        value: "4,6 ng/mL y 4,3 ng/mL",
+        value: "5,6 ng/mL y 5,3 ng/mL",
         reference: "Interpretar según edad y contexto",
         status: "attention",
         note: "Levemente elevado y estable.",
@@ -661,7 +661,7 @@ export const caseTemplates = [
         purpose: "Relaciona el PSA con el volumen de la próstata.",
         indicated: true,
         rationale: "Ayuda a saber si el PSA se explica por el tamaño de la glándula.",
-        value: "0,08 ng/mL/cc (volumen 60 mL)",
+        value: "0,09 ng/mL/cc (volumen 60 mL)",
         reference: "Mayor a 0,15 aumenta la sospecha",
         status: "normal",
         note: "El PSA se explica por el tamaño de la glándula.",
@@ -705,7 +705,7 @@ export const caseTemplates = [
         ],
         correctOptionId: "b",
         feedback:
-          "La densidad de PSA es baja (0,08): el PSA se explica por el volumen prostático de 60 mL. Una próstata agrandada produce más PSA sin que exista cáncer.",
+          "La densidad de PSA es baja (0,09): el PSA se explica por el volumen prostático de 60 mL. Una próstata agrandada produce más PSA sin que exista cáncer.",
       },
       {
         id: "q2",
