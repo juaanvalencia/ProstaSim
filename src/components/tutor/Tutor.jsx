@@ -15,6 +15,8 @@ import {
 import { caseTemplates } from "../clinicalCases/data/casesData";
 import { askTutor } from "../../services/tutorService";
 import RichText from "./RichText.jsx";
+import TutorAI from "../tutorAI/TutorAI.jsx";
+import "./TutorModes.css";
 import "./Tutor.css";
 
 const MAX_LENGTH = 1000;
@@ -76,6 +78,7 @@ function TopicPicker({ onPick }) {
 
 export default function Tutor() {
   const [topic, setTopic] = useState(null);
+  const [activeTutorMode, setActiveTutorMode] = useState("chat");
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(false);
@@ -123,6 +126,7 @@ export default function Tutor() {
         question,
         history,
         caseId: selectedCase ? selectedCase.id : null,
+        caseTopic: selectedCase?.topic ?? null,
         signal: controller.signal,
         onChunk: (chunk) =>
           setMessages((current) => {
@@ -170,7 +174,14 @@ export default function Tutor() {
         </span>
       </div>
 
-      {topic === null ? (
+      <div className="tutor-mode-switch" role="tablist" aria-label="Herramientas del tutor">
+        <button type="button" role="tab" aria-selected={activeTutorMode === "chat"} className={activeTutorMode === "chat" ? "active" : ""} onClick={() => setActiveTutorMode("chat")}>Tutor conversacional</button>
+        <button type="button" role="tab" aria-selected={activeTutorMode === "image"} className={activeTutorMode === "image" ? "active" : ""} onClick={() => setActiveTutorMode("image")}>Casos con imágenes</button>
+      </div>
+
+      {activeTutorMode === "image" ? (
+        <TutorAI />
+      ) : topic === null ? (
         <TopicPicker onPick={changeTopic} />
       ) : (
         <div className="tutor-chat">
@@ -268,3 +279,4 @@ export default function Tutor() {
     </section>
   );
 }
+
