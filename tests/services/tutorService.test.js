@@ -1,104 +1,100 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../src/services/authService", () => ({ getSession: vi.fn() }));
+vi.mock("../../src/services/supabase", () => ({ supabase: { functions: { invoke: vi.fn() } } }));
 
 import { getSession } from "../../src/services/authService";
+import { supabase } from "../../src/services/supabase";
 import { TutorError, askTutor } from "../../src/services/tutorService";
 
-const NOT_CONNECTED = "El Tutor IA todavía no está conectado a un servicio de inteligencia artificial.";
+const invoke = supabase.functions.invoke;
 
-function streamingResponse(pieces) {
-  const encoder = new TextEncoder();
-  return {
-    ok: true,
-    status: 200,
-    body: new ReadableStream({
-      start(controller) {
-        pieces.forEach((piece) => controller.enqueue(encoder.encode(piece)));
-        controller.close();
-      },
-    }),
-  };
+// Error returned by supabase.functions.invoke when the Edge Function answers with an error status.
+function functionHttpError(status, body) {
+  const response = new Response(JSON.stringify(body), { status });
+  return { name: "FunctionsHttpError", message: "Edge Function returned a non-2xx status code", context: response };
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
   getSession.mockResolvedValue({ data: { session: { access_token: "token-1" } } });
 });
-afterEach(() => vi.unstubAllGlobals());
 
 describe("askTutor", () => {
-  it("sends the question with the session token and streams the reply", async () => {
-    const fetchMock = vi.fn(async () => streamingResponse(["El PSA ", "es un antígeno."]));
-    vi.stubGlobal("fetch", fetchMock);
+  it("sends the question, the conversation and the selected case to the tutor function and returns its answer", async () => {
+    invoke.mockResolvedValue({ data: { answer: "El PSA es un antígeno." }, error: null });
     const onChunk = vi.fn();
     const history = [{ role: "user", text: "Hola" }];
 
-    const reply = await askTutor({ question: "¿Qué es el PSA?", history, onChunk });
+    const reply = await askTutor({
+      question: "¿Qué es el PSA?",
+      history,
+      caseId: "ernesto-hpb",
+      caseTopic: "Hiperplasia prostática benigna",
+      onChunk,
+    });
 
     expect(reply).toBe("El PSA es un antígeno.");
-    expect(onChunk.mock.calls).toEqual([["El PSA "], ["es un antígeno."]]);
-    const [url, options] = fetchMock.mock.calls[0];
-    expect(url).toBe("/api/tutor");
-    expect(options.headers.Authorization).toBe("Bearer token-1");
-    expect(JSON.parse(options.body)).toEqual({ question: "¿Qué es el PSA?", history, caseId: null });
-  });
-
-  it("sends the selected clinical case", async () => {
-    const fetchMock = vi.fn(async () => streamingResponse(["ok"]));
-    vi.stubGlobal("fetch", fetchMock);
-
-    await askTutor({ question: "Explícame el caso", history: [], caseId: "ernesto-hpb", onChunk: vi.fn() });
-
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body).caseId).toBe("ernesto-hpb");
-  });
-
-  it("asks to sign in when there is no session", async () => {
-    getSession.mockResolvedValue({ data: { session: null } });
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-
-    await expect(askTutor({ question: "Hola", history: [], onChunk: vi.fn() })).rejects.toMatchObject({
-      status: 401,
+    expect(onChunk).toHaveBeenCalledWith("El PSA es un antígeno.");
+    expect(invoke).toHaveBeenCalledWith("prostate-conversational-tutor", {
+      body: {
+        question: "¿Qué es el PSA?",
+        history,
+        caseId: "ernesto-hpb",
+        caseTopic: "Hiperplasia prostática benigna",
+      },
+      signal: undefined,
     });
-    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("returns the server's error message", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 429, json: async () => ({ error: "Llegaste al límite" }) })));
+  it("asks to sign in when there is no session, without calling the tutor", async () => {
+    getSession.mockResolvedValue({ data: { session: null } });
 
-    await expect(askTutor({ question: "Hola", history: [], onChunk: vi.fn() })).rejects.toEqual(
-      new TutorError("Llegaste al límite", 429)
+    await expect(askTutor({ question: "Hola", onChunk: vi.fn() })).rejects.toEqual(
+      new TutorError("Inicia sesión para usar el tutor.", 401)
+    );
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("shows the tutor function's own error message and status", async () => {
+    invoke.mockResolvedValue({ data: null, error: functionHttpError(503, { error: "El servicio del tutor aún no está configurado." }) });
+
+    await expect(askTutor({ question: "Hola", onChunk: vi.fn() })).rejects.toEqual(
+      new TutorError("El servicio del tutor aún no está configurado.", 503)
     );
   });
 
-  it.each([404, 405])("explains that the AI is not connected yet when the server has no tutor (HTTP %i)", async (status) => {
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status, json: async () => ({}) })));
+  it("explains when the tutor function cannot be reached", async () => {
+    invoke.mockResolvedValue({ data: null, error: { name: "FunctionsFetchError", message: "Failed to send a request" } });
 
-    await expect(askTutor({ question: "Hola", history: [], onChunk: vi.fn() })).rejects.toEqual(
-      new TutorError(NOT_CONNECTED, status)
+    await expect(askTutor({ question: "Hola", onChunk: vi.fn() })).rejects.toEqual(
+      new TutorError("No fue posible contactar la función del tutor. Revisa la conexión.", 0)
     );
-  });
-
-  it("explains that the AI is not connected yet when the host answers with a web page", async () => {
-    const page = { ...streamingResponse(["<!doctype html>"]), headers: new Headers({ "content-type": "text/html" }) };
-    vi.stubGlobal("fetch", vi.fn(async () => page));
-    const onChunk = vi.fn();
-
-    await expect(askTutor({ question: "Hola", history: [], onChunk })).rejects.toEqual(
-      new TutorError(NOT_CONNECTED, 200)
-    );
-    expect(onChunk).not.toHaveBeenCalled();
   });
 
   it("explains a lost connection", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => {
-      throw new TypeError("Failed to fetch");
-    }));
+    invoke.mockRejectedValue(new TypeError("Failed to fetch"));
 
-    await expect(askTutor({ question: "Hola", history: [], onChunk: vi.fn() })).rejects.toThrow(
-      "No fue posible conectarse con el tutor"
+    await expect(askTutor({ question: "Hola", onChunk: vi.fn() })).rejects.toEqual(
+      new TutorError("No fue posible conectarse con el tutor. Revisa tu conexión.", 0)
     );
+  });
+
+  it("lets a cancelled question stop quietly", async () => {
+    const abort = new DOMException("The operation was aborted.", "AbortError");
+    invoke.mockRejectedValue(abort);
+
+    await expect(askTutor({ question: "Hola", onChunk: vi.fn() })).rejects.toBe(abort);
+  });
+
+  it("reports an empty answer instead of showing nothing", async () => {
+    invoke.mockResolvedValue({ data: {}, error: null });
+    const onChunk = vi.fn();
+
+    await expect(askTutor({ question: "Hola", onChunk })).rejects.toEqual(
+      new TutorError("El tutor no devolvió una respuesta.", 502)
+    );
+    expect(onChunk).not.toHaveBeenCalled();
   });
 });
