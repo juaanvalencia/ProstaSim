@@ -219,7 +219,8 @@ describe("real patients from the PI-CAI dataset", () => {
       studies.add(real.study);
     });
 
-    expect(studies.size).toBeGreaterThan(5);
+    // Every one of the case's real patients shows up across attempts.
+    expect(studies.size).toBe(realPatients.cases[template.id].length);
   });
 
   it.each(fixed)("keeps the written values of $id", (template) => {
@@ -255,16 +256,17 @@ describe("real patients from the PI-CAI dataset", () => {
 
   // Every real patient must keep the lesson of the case, so the correct answers stay correct.
   const LESSONS = {
-    "alberto-cancer": (p) => p.psa > 4.1 && p.volume <= 40,
-    "jorge-cancer": (p) => p.density > 0.15 && p.volume <= 40,
-    "luis-control": (p) => p.density < 0.15 && p.volume >= 50 && p.psa >= 4 && p.psa <= 10,
-    "pirads3-indeterminado": (p) => p.density > 0.2 && p.volume <= 40,
+    "alberto-cancer": (p) => p.psa > 4.1 && p.volume >= 20 && p.volume <= 40,
+    "jorge-cancer": (p) => p.density > 0.15 && p.volume >= 20 && p.volume <= 40,
+    "luis-control": (p) => p.density < 0.15 && p.volume >= 50 && p.volume <= 150 && p.psa >= 4 && p.psa <= 8,
+    "pirads3-indeterminado": (p) => p.density > 0.2 && p.volume >= 20 && p.volume <= 40,
   };
 
   it.each(Object.keys(LESSONS))("only includes patients that keep the lesson of %s", (caseId) => {
     const pool = realPatients.cases[caseId];
 
-    expect(pool.length).toBeGreaterThanOrEqual(15);
+    // Five typical patients per case: few enough to review one by one.
+    expect(pool.length).toBe(5);
     pool.forEach((patient) => {
       expect(LESSONS[caseId](patient), `study ${patient.study}`).toBe(true);
       // Density is shown rounded to two decimals.
