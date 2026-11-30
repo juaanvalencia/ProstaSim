@@ -239,6 +239,20 @@ describe("real patients from the PI-CAI dataset", () => {
     });
   });
 
+  // Not a sample: the case is built once with each real patient of its pool.
+  it.each(pooled)("builds a complete, gradable case with every real patient of $id", (template) => {
+    realPatients.cases[template.id].forEach((real) => {
+      const variant = buildCaseVariant(template, 7, { [template.id]: [real] });
+      const answers = Object.fromEntries(variant.questions.map((q) => [q.id, q.correctOptionId]));
+      const indicated = variant.tests.filter((test) => test.indicated).map((test) => test.id);
+
+      expect(variant.realPatient.study).toBe(real.study);
+      expect(variant.patient.age).toBe(real.age);
+      collectStrings(variant).forEach((text) => expect(text, `study ${real.study}`).not.toMatch(/\{\w+\}/));
+      expect(gradeCase(variant, answers, indicated).score).toBe(100);
+    });
+  });
+
   // Every real patient must keep the lesson of the case, so the correct answers stay correct.
   const LESSONS = {
     "alberto-cancer": (p) => p.psa > 4.1 && p.volume <= 40,
