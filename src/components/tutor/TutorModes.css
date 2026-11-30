@@ -1,0 +1,46 @@
+.tutor-mode-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin: 1.25rem 0;
+}
+
+.tutor-mode-switch button {
+  min-height: 2.5rem;
+  padding: 0.625rem 1rem;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  background: var(--surf);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.tutor-mode-switch button:hover {
+  color: var(--ink);
+  border-color: var(--act);
+}
+
+.tutor-mode-switch button.active {
+  color: var(--ink);
+  background: var(--act);
+  border-color: var(--act);
+}
+
+.tutor-mode-switch button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .tutor-mode-switch {
+    gap: 0.5rem;
+  }
+
+  .tutor-mode-switch button {
+    flex: 1 1 auto;
+    padding-inline: 0.75rem;
+  }
+}
