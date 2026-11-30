@@ -179,4 +179,4 @@ La aplicación no tiene un backend propio: el frontend se comunica directamente 
 
 Los contenidos de Aprendizaje y las plantillas de Casos clínicos están en archivos de datos dentro de cada módulo.
 
-Los casos clínicos son ficticios. Sus valores (edad, PSA, volumen y densidad de PSA) se comparan con pacientes reales de dos datasets públicos, PI-CAI y NHANES; el detalle está en [`Docs/datos-de-los-casos.md`](Docs/datos-de-los-casos.md).
+Las historias de los casos clínicos son ficticias. En cuatro casos, la edad, el PSA y el volumen prostático salen de pacientes reales anonimizados del dataset público PI-CAI, filtrados para que cumplan la lección de cada caso; el detalle está en [`Docs/datos-de-los-casos.md`](Docs/datos-de-los-casos.md).

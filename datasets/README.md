@@ -1,6 +1,6 @@
 # Datasets de referencia
 
-Datos públicos y anonimizados que se usan para respaldar los valores clínicos de los casos ficticios. La aplicación no los lee: sirven para verificar que los pacientes de los casos se parecen a pacientes reales. La explicación completa está en [`Docs/datos-de-los-casos.md`](../Docs/datos-de-los-casos.md).
+Datos públicos y anonimizados que respaldan los valores clínicos de los casos. En cuatro casos, la aplicación usa la edad, el PSA y el volumen de pacientes reales de PI-CAI, filtrados por la lección de cada caso (`src/components/clinicalCases/data/realPatients.json`, generado con `scripts/generar_pacientes_reales.py`). La explicación completa está en [`Docs/datos-de-los-casos.md`](../Docs/datos-de-los-casos.md).
 
 | Carpeta | Dataset | Contenido | Licencia |
 | --- | --- | --- | --- |
@@ -11,7 +11,8 @@ Datos públicos y anonimizados que se usan para respaldar los valores clínicos 
 
 ```bash
 # PI-CAI: solo necesita Python
-python datasets/scripts/perfil_picai.py
+python datasets/scripts/generar_pacientes_reales.py   # pacientes que usa la aplicación
+python datasets/scripts/perfil_picai.py               # rangos por caso
 
 # NHANES: descargar PSA_F.XPT y DEMO_F.XPT en datasets/nhanes/ y tener pandas instalado
 python datasets/scripts/psa_por_edad_nhanes.py
