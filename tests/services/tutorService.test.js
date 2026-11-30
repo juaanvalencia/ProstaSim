@@ -22,7 +22,7 @@ beforeEach(() => {
 });
 
 describe("askTutor", () => {
-  it("sends the question, the conversation and the selected case to the tutor function and returns its answer", async () => {
+  it("sends the question, the conversation and the selected case with its data to the tutor function and returns its answer", async () => {
     invoke.mockResolvedValue({ data: { answer: "El PSA es un antígeno." }, error: null });
     const onChunk = vi.fn();
     const history = [{ role: "user", text: "Hola" }];
@@ -32,6 +32,7 @@ describe("askTutor", () => {
       history,
       caseId: "ernesto-hpb",
       caseTopic: "Hiperplasia prostática benigna",
+      caseContext: "Caso ficticio de PROSTA-SIM: Hiperplasia prostática benigna.",
       onChunk,
     });
 
@@ -43,6 +44,7 @@ describe("askTutor", () => {
         history,
         caseId: "ernesto-hpb",
         caseTopic: "Hiperplasia prostática benigna",
+        caseContext: "Caso ficticio de PROSTA-SIM: Hiperplasia prostática benigna.",
       },
       signal: undefined,
     });

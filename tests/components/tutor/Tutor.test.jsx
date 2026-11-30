@@ -69,6 +69,35 @@ describe("Tutor", () => {
     expect(await screen.findByText("La próstata está debajo de la vejiga.")).toBeTruthy();
   });
 
+  it("sends the selected case's data so the tutor can explain its reasoning", async () => {
+    const user = renderTutor();
+
+    await pickCase(user);
+    await user.click(screen.getByRole("button", { name: "Explícame el razonamiento de este caso." }));
+
+    const { caseContext } = askTutor.mock.calls[0][0];
+    const correct = FIRST_CASE.questions[0].options.find((option) => option.id === FIRST_CASE.questions[0].correctOptionId);
+    expect(caseContext).toContain(FIRST_CASE.reason);
+    expect(caseContext).toContain(FIRST_CASE.tests.find((test) => test.id === "ipss").value);
+    expect(caseContext).toContain(correct.text);
+    expect(caseContext).toContain("HPB");
+    expect(caseContext).not.toMatch(/\{\w+\}/);
+  });
+
+  it("shows a reply with a list as a real list inside the bubble", async () => {
+    askTutor.mockImplementationOnce(async ({ onChunk }) => {
+      onChunk("Causas:\n*   **HPB:** crecimiento.\n*   **Prostatitis:** inflamación.");
+    });
+    const user = renderTutor();
+
+    await pickGeneral(user);
+    await user.click(screen.getByRole("button", { name: "¿Para qué sirve el examen de PSA?" }));
+
+    const item = await screen.findByText("crecimiento.", { exact: false });
+    expect(item.tagName).toBe("LI");
+    expect(item.closest("p")).toBeNull();
+  });
+
   it("sends general questions without a case", async () => {
     const user = renderTutor();
 
@@ -76,7 +105,7 @@ describe("Tutor", () => {
     await user.click(screen.getByRole("button", { name: "¿Para qué sirve el examen de PSA?" }));
 
     expect(askTutor).toHaveBeenCalledWith(
-      expect.objectContaining({ question: "¿Para qué sirve el examen de PSA?", caseId: null })
+      expect.objectContaining({ question: "¿Para qué sirve el examen de PSA?", caseId: null, caseContext: null })
     );
   });
 
