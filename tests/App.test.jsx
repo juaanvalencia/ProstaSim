@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 
 const auth = vi.hoisted(() => ({ current: null }));
 
-vi.mock("../src/context/AuthContext", () => ({ useAuth: () => auth.current }));
+vi.mock("../src/context/useAuth", () => ({ useAuth: () => auth.current }));
 vi.mock("../src/components/landing/Welcome", () => ({ default: () => <p>Bienvenida</p> }));
 vi.mock("../src/pages/Login", () => ({ default: () => <p>Ingreso</p> }));
 vi.mock("../src/pages/Register", () => ({ default: () => <p>Registro</p> }));

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Brain, ImagePlus, LoaderCircle, Send, ShieldCheck } from "lucide-react";
 
 import { supabase } from "../../services/supabase";
@@ -19,23 +19,20 @@ function readAsDataUrl(file) {
 
 export default function TutorAI() {
   const [file, setFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState("");
   const [question, setQuestion] = useState("");
   const [consent, setConsent] = useState(false);
   const [analysis, setAnalysis] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (!file) {
-      setPreviewUrl("");
-      return undefined;
-    }
+  // The preview URL is derived from the selected file; it is released when the file
+  // changes or the tutor closes, so the browser does not keep old images in memory.
+  const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
 
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+  useEffect(() => {
+    if (!previewUrl) return undefined;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   const handleFileChange = (event) => {
     const selected = event.target.files?.[0] ?? null;

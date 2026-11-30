@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
 
 import "./Evaluation.css";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import { saveEvaluationAttempt } from "../../services/evaluationProgressService";
 
 const questions = [

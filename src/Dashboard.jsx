@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 
-import { useAuth } from "./context/AuthContext";
+import { useAuth } from "./context/useAuth";
 import Logo from "./components/brand/Logo.jsx";
 import ProfileMenu from "./components/profile/ProfileMenu.jsx";
 import Learning from "./components/learning/Learning.jsx";

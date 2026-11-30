@@ -10,7 +10,7 @@ import {
   Trophy,
 } from "lucide-react";
 
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import { getCaseAttempts } from "../../services/clinicalCasesService";
 import { getEvaluationAttempts } from "../../services/evaluationProgressService";
 import { caseTemplates } from "../clinicalCases/data/casesData";

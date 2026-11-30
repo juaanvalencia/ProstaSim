@@ -9,7 +9,8 @@ vi.mock("../../src/services/supabase", async () => {
 });
 
 import { supabase } from "../../src/services/supabase";
-import { AuthProvider, useAuth } from "../../src/context/AuthContext";
+import { AuthProvider } from "../../src/context/AuthContext";
+import { useAuth } from "../../src/context/useAuth";
 
 const SESSION = { user: { id: "user-1", email: "ana@correo.com" } };
 

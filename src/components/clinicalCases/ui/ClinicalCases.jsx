@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronRight, Clock, Stethoscope, Trophy } from "lucide-react";
 
-import { useAuth } from "../../../context/AuthContext";
+import { useAuth } from "../../../context/useAuth";
 import {
   getCaseAttempts,
   saveCaseAttempt,

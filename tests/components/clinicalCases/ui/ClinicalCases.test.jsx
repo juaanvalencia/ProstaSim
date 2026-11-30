@@ -6,7 +6,7 @@ import userEvent from "@testing-library/user-event";
 vi.mock("../../../../src/components/clinicalCases/ui/CaseModelViewer", () => ({ default: () => <p>Modelo 3D</p> }));
 // Same object on every render, like the real context's user state.
 const auth = vi.hoisted(() => ({ user: { id: "user-1" } }));
-vi.mock("../../../../src/context/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("../../../../src/context/useAuth", () => ({ useAuth: () => auth }));
 vi.mock("../../../../src/services/clinicalCasesService", () => ({
   getCaseAttempts: vi.fn(),
   saveCaseAttempt: vi.fn(),

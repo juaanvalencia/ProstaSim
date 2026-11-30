@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 
 // Same object on every render, like the real context's user state.
 const auth = vi.hoisted(() => ({ user: { id: "user-1" } }));
-vi.mock("../../../src/context/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("../../../src/context/useAuth", () => ({ useAuth: () => auth }));
 vi.mock("../../../src/services/clinicalCasesService", () => ({ getCaseAttempts: vi.fn() }));
 vi.mock("../../../src/services/evaluationProgressService", () => ({ getEvaluationAttempts: vi.fn() }));
 
