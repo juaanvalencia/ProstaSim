@@ -17,6 +17,8 @@ Hay seis y cada uno enseña una decisión distinta.
 
 El criterio clínico sale de PI-RADS v2.1 (Turkbey y colaboradores, *European Urology*, 2019), de la guía práctica de resonancia de próstata de Sánchez-Oro y colaboradores (*Radiología*, 2020) y de las guías de la Asociación Europea de Urología sobre cáncer de próstata, síntomas urinarios e infecciones urológicas. Aun así, el contenido todavía tiene que revisarlo un profesional de la salud.
 
+Además, la edad, el PSA, el volumen y la densidad de PSA de los casos se comparan con pacientes reales de dos datasets públicos (PI-CAI y NHANES). El detalle está en [Datos de los casos](../datos-de-los-casos.md).
+
 ## Cómo se juega un caso
 
 Un caso tiene cuatro pasos. El modelo 3D del paciente queda a la izquierda durante todo el recorrido.

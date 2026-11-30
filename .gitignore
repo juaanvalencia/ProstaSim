@@ -41,3 +41,6 @@ coverage
 .claude/
 .atl/
 odd/
+
+# Raw NHANES files are downloaded locally (see datasets/README.md)
+datasets/nhanes/

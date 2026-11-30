@@ -148,6 +148,7 @@ src/
     └── tutor/               # Tutor IA
 tests/                       # Pruebas automáticas; replica la estructura de src/
 supabase/                    # Scripts SQL de las tablas
+datasets/                    # Datasets públicos que respaldan los valores de los casos
 ```
 
 ## Pruebas
@@ -177,3 +178,5 @@ La aplicación no tiene un backend propio: el frontend se comunica directamente 
 - **Seguridad:** como la clave pública viaja en el frontend, cada tabla debe tener habilitado Row Level Security (RLS) con políticas que limiten a cada estudiante a su propia información.
 
 Los contenidos de Aprendizaje y las plantillas de Casos clínicos están en archivos de datos dentro de cada módulo.
+
+Los casos clínicos son ficticios. Sus valores (edad, PSA, volumen y densidad de PSA) se comparan con pacientes reales de dos datasets públicos, PI-CAI y NHANES; el detalle está en [`Docs/datos-de-los-casos.md`](Docs/datos-de-los-casos.md).
