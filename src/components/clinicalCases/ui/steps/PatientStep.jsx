@@ -1,4 +1,4 @@
-import { BookMarked, HeartPulse, User } from "lucide-react";
+import { BookMarked, Database, HeartPulse, User } from "lucide-react";
 
 export default function PatientStep({ clinicalCase }) {
   const { patient } = clinicalCase;
@@ -30,6 +30,16 @@ export default function PatientStep({ clinicalCase }) {
             </div>
           ))}
         </dl>
+        {clinicalCase.realPatient && (
+          <p className="cases-real-patient">
+            <Database size={14} aria-hidden="true" />
+            <span>
+              La edad, el PSA y el volumen prostático de este paciente son los de un paciente
+              real anonimizado del dataset público {clinicalCase.realPatient.source} (estudio{" "}
+              {clinicalCase.realPatient.study}). La historia y el nombre son ficticios.
+            </span>
+          </p>
+        )}
       </div>
 
       <div className="cases-block">

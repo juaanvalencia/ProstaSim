@@ -1,6 +1,14 @@
 // Builds a concrete clinical case from a template and a numeric seed.
 // The same template + seed always produces the same case, so attempts can be
 // reproduced from the seed stored with them.
+//
+// Cases with matching real patients (realPatients.json, built from the public PI-CAI
+// dataset by datasets/scripts/generar_pacientes_reales.py) take the age, PSA and
+// prostate volume of one of them. Tokens: {edad}, {psa}, {volumen}, {densidad}.
+
+import realPatients from "../data/realPatients.json";
+
+const REAL_PATIENT_SALT = 0x9e3779b9;
 
 const NODULE_X = 0.0103;
 const NODULE_Y = -0.0017;
@@ -75,14 +83,26 @@ function fillTokens(value, tokens) {
   return value;
 }
 
-export function buildCaseVariant(template, seed) {
+// Spanish number format used in the case texts: 7.5 -> "7,5".
+const formatNumber = (value, decimals) => value.toFixed(decimals).replace(".", ",");
+
+// Picks one real patient for the case, with its own random sequence so the name,
+// occupation and answer order of stored attempts (rebuilt from their seed) stay the same.
+function pickRealPatient(pool, seed) {
+  if (!pool?.length) return null;
+  return pick(createRandom(seed ^ REAL_PATIENT_SALT), pool);
+}
+
+export function buildCaseVariant(template, seed, realPatientPools = realPatients.cases) {
   const random = createRandom(seed);
   const { patient: patientTemplate, model: modelTemplate } = template;
+  const real = pickRealPatient(realPatientPools[template.id], seed);
 
   const name = pick(random, patientTemplate.names);
+  const generatedAge = randomInt(random, patientTemplate.ageRange);
   const patient = {
     name,
-    age: randomInt(random, patientTemplate.ageRange),
+    age: real ? real.age : generatedAge,
     occupation: pick(random, patientTemplate.occupations),
     initials: getInitials(name),
   };
@@ -104,10 +124,22 @@ export function buildCaseVariant(template, seed) {
     options: shuffle(random, question.options),
   }));
 
+  const clinicalValues = real && {
+    edad: String(real.age),
+    psa: formatNumber(real.psa, 1),
+    volumen: String(real.volume),
+    densidad: formatNumber(real.density, 2),
+  };
+
   const filled = fillTokens(
     { ...template, model, questions },
-    { nombre: name, lado: side.lado, lado_m: side.lado_m }
+    { nombre: name, lado: side.lado, lado_m: side.lado_m, ...clinicalValues }
   );
 
-  return { ...filled, patient, seed };
+  return {
+    ...filled,
+    patient,
+    seed,
+    realPatient: real && { source: "PI-CAI", study: real.study },
+  };
 }

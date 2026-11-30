@@ -3,9 +3,11 @@
 // To add a new case, append a template with the same shape; no code changes needed.
 //
 // Each template becomes a concrete case through buildCaseVariant() (logic/caseVariants.js):
-// patient name, age, occupation, nodule side and answer order vary; clinical values,
-// indicated tests and correct answers never do.
-// Text tokens: {nombre} patient name, {lado} izquierda/derecha, {lado_m} izquierdo/derecho.
+// patient name, age, occupation, nodule side and answer order vary; indicated tests and
+// correct answers never do. Cases listed in realPatients.json take the age, PSA and
+// prostate volume of a real PI-CAI patient that fits the case's lesson.
+// Text tokens: {nombre} patient name, {lado} izquierda/derecha, {lado_m} izquierdo/derecho,
+// {psa}, {volumen}, {densidad} real patient values (only in cases with real patients).
 //
 // tests[].indicated: whether ordering the test is appropriate for this patient.
 // model.revealedBy: id of the test that reveals the finding on the 3D model.
@@ -202,7 +204,7 @@ export const caseTemplates = [
     id: "alberto-cancer",
     patient: {
       names: ["Don Alberto", "Don Ramiro", "Don Octavio", "Don Germán"],
-      ageRange: [65, 72],
+      ageRange: [60, 78],
       occupations: ["Docente pensionado", "Abogado pensionado", "Comerciante"],
     },
     topic: "Cáncer de próstata",
@@ -285,7 +287,7 @@ export const caseTemplates = [
         purpose: "Proteína producida por la próstata; se mide en sangre.",
         indicated: true,
         rationale: "Permite comparar con su control previo y estimar la sospecha.",
-        value: "9,8 ng/mL",
+        value: "{psa} ng/mL",
         reference: "Interpretar según edad y contexto",
         status: "alert",
         note: "Elevado y en aumento respecto al control previo (4,1 ng/mL).",
@@ -394,7 +396,7 @@ export const caseTemplates = [
     id: "jorge-cancer",
     patient: {
       names: ["Don Jorge", "Don Mauricio", "Don Andrés", "Don Camilo"],
-      ageRange: [60, 68],
+      ageRange: [50, 75],
       occupations: ["Contador", "Ingeniero civil", "Administrador"],
     },
     topic: "Cáncer de próstata",
@@ -463,7 +465,7 @@ export const caseTemplates = [
         purpose: "Proteína producida por la próstata; se mide en sangre.",
         indicated: true,
         rationale: "Un PSA elevado debe confirmarse con una segunda medición.",
-        value: "7,2 ng/mL y 7,5 ng/mL",
+        value: "{psa} ng/mL, confirmado en una segunda medición",
         reference: "Interpretar según edad y contexto",
         status: "alert",
         note: "Elevación confirmada en dos mediciones.",
@@ -496,7 +498,7 @@ export const caseTemplates = [
         purpose: "Relaciona el PSA con el volumen de la próstata.",
         indicated: true,
         rationale: "Ayuda a saber si el PSA se explica por el tamaño de la glándula.",
-        value: "0,24 ng/mL/cc (volumen 30 mL)",
+        value: "{densidad} ng/mL/cc (volumen {volumen} mL)",
         reference: "Mayor a 0,15 aumenta la sospecha",
         status: "alert",
         note: "Elevada para una glándula de tamaño normal.",
@@ -551,7 +553,7 @@ export const caseTemplates = [
         ],
         options: [
           { id: "a", text: "Presión arterial normal" },
-          { id: "b", text: "Densidad de PSA de 0,24 ng/mL/cc" },
+          { id: "b", text: "Densidad de PSA de {densidad} ng/mL/cc" },
           { id: "c", text: "Antecedente de dislipidemia" },
           { id: "d", text: "Ser asintomático" },
         ],
@@ -591,7 +593,7 @@ export const caseTemplates = [
     id: "luis-control",
     patient: {
       names: ["Don Luis", "Don Álvaro", "Don Rodrigo", "Don Iván"],
-      ageRange: [58, 66],
+      ageRange: [50, 74],
       occupations: ["Comerciante", "Taxista", "Profesor de música"],
     },
     topic: "Cáncer de próstata (sospecha)",
@@ -628,7 +630,7 @@ export const caseTemplates = [
         purpose: "Proteína producida por la próstata; se mide en sangre.",
         indicated: true,
         rationale: "Un PSA levemente elevado debe confirmarse antes de tomar decisiones.",
-        value: "5,6 ng/mL y 5,3 ng/mL",
+        value: "{psa} ng/mL, confirmado en una segunda medición",
         reference: "Interpretar según edad y contexto",
         status: "attention",
         note: "Levemente elevado y estable.",
@@ -661,7 +663,7 @@ export const caseTemplates = [
         purpose: "Relaciona el PSA con el volumen de la próstata.",
         indicated: true,
         rationale: "Ayuda a saber si el PSA se explica por el tamaño de la glándula.",
-        value: "0,09 ng/mL/cc (volumen 60 mL)",
+        value: "{densidad} ng/mL/cc (volumen {volumen} mL)",
         reference: "Mayor a 0,15 aumenta la sospecha",
         status: "normal",
         note: "El PSA se explica por el tamaño de la glándula.",
@@ -705,7 +707,7 @@ export const caseTemplates = [
         ],
         correctOptionId: "b",
         feedback:
-          "La densidad de PSA es baja (0,09): el PSA se explica por el volumen prostático de 60 mL. Una próstata agrandada produce más PSA sin que exista cáncer.",
+          "La densidad de PSA es baja ({densidad}): el PSA se explica por el volumen prostático de {volumen} mL. Una próstata agrandada produce más PSA sin que exista cáncer.",
       },
       {
         id: "q2",
@@ -950,7 +952,7 @@ export const caseTemplates = [
     id: "pirads3-indeterminado",
     patient: {
       names: ["Don Mario", "Don Eduardo", "Don Guillermo", "Don Arturo"],
-      ageRange: [60, 68],
+      ageRange: [50, 75],
       occupations: ["Arquitecto", "Panadero", "Funcionario público"],
     },
     topic: "Cáncer de próstata (resultado indeterminado)",
@@ -964,7 +966,7 @@ export const caseTemplates = [
     history: [
       "Sin antecedentes familiares de cáncer de próstata.",
       "Hipertensión arterial controlada.",
-      "PSA de hace 1 año: 4,8 ng/mL.",
+      "PSA elevado también en el control del año anterior.",
     ],
     vitals: [
       { label: "Presión arterial", value: "130/82 mmHg" },
@@ -985,10 +987,10 @@ export const caseTemplates = [
         purpose: "Proteína producida por la próstata; se mide en sangre.",
         indicated: true,
         rationale: "Confirma la elevación y permite calcular la densidad de PSA.",
-        value: "6,1 ng/mL y 5,9 ng/mL",
+        value: "{psa} ng/mL, confirmado en una segunda medición",
         reference: "Interpretar según edad y contexto",
         status: "attention",
-        note: "Elevado y en aumento respecto al año anterior.",
+        note: "Elevado de forma persistente.",
       },
       {
         id: "dre",
@@ -996,7 +998,7 @@ export const caseTemplates = [
         purpose: "Palpar tamaño, consistencia y superficie de la próstata.",
         indicated: true,
         rationale: "Es parte de la evaluación básica de un PSA elevado.",
-        value: "Próstata pequeña, lisa, sin nódulos",
+        value: "Próstata de tamaño normal, lisa, sin nódulos",
         reference: "Superficie lisa, sin nódulos",
         status: "normal",
         note: "Sin hallazgos palpables.",
@@ -1007,7 +1009,7 @@ export const caseTemplates = [
         purpose: "Imagen detallada para buscar lesiones sospechosas de cáncer.",
         indicated: true,
         rationale: "Con PSA elevado confirmado, es el estudio que orienta la decisión.",
-        value: "Lesión de 0,9 cm en zona periférica posterior {lado} · PI-RADS 3 · volumen 29 mL",
+        value: "Lesión de 0,9 cm en zona periférica posterior {lado} · PI-RADS 3 · volumen {volumen} mL",
         reference: "PI-RADS 1-2 baja probabilidad · 3 intermedia · 4-5 alta",
         status: "attention",
         note: "Resultado indeterminado: la imagen sola no define la conducta.",
@@ -1018,10 +1020,10 @@ export const caseTemplates = [
         purpose: "Relaciona el PSA con el volumen de la próstata.",
         indicated: true,
         rationale: "En un PI-RADS 3 es el dato que más ayuda a decidir si hacer biopsia.",
-        value: "0,21 ng/mL/cc",
+        value: "{densidad} ng/mL/cc",
         reference: "Menor a 0,15 baja sospecha · mayor a 0,20 alta sospecha",
         status: "alert",
-        note: "Alta para una próstata pequeña.",
+        note: "Alta para el tamaño de la glándula.",
       },
       {
         id: "ct",
@@ -1075,7 +1077,7 @@ export const caseTemplates = [
           "Revisa la referencia de la densidad de PSA: menor a 0,15 y mayor a 0,20.",
         ],
         options: [
-          { id: "a", text: "La densidad de PSA de 0,21 ng/mL/cc" },
+          { id: "a", text: "La densidad de PSA de {densidad} ng/mL/cc" },
           { id: "b", text: "La presión arterial" },
           { id: "c", text: "Que el paciente no tiene síntomas" },
           { id: "d", text: "El tacto rectal normal" },
@@ -1099,11 +1101,11 @@ export const caseTemplates = [
         ],
         correctOptionId: "a",
         feedback:
-          "Con un PI-RADS 3 y una densidad de PSA alta (0,21), el riesgo es suficiente para indicar biopsia dirigida. Si la densidad hubiera sido baja, el seguimiento con PSA y nueva resonancia sería una opción razonable.",
+          "Con un PI-RADS 3 y una densidad de PSA alta ({densidad}), el riesgo es suficiente para indicar biopsia dirigida. Si la densidad hubiera sido baja, el seguimiento con PSA y nueva resonancia sería una opción razonable.",
       },
     ],
     analysis:
-      "{nombre} tiene una lesión PI-RADS 3, el resultado más difícil de manejar: la resonancia no dice si es sospechosa o no. Aquí la decisión la define la densidad de PSA: con 0,21 ng/mL/cc en una próstata pequeña, el PSA no se explica por el tamaño de la glándula y se indica la biopsia dirigida.",
+      "{nombre} tiene una lesión PI-RADS 3, el resultado más difícil de manejar: la resonancia no dice si es sospechosa o no. Aquí la decisión la define la densidad de PSA: con {densidad} ng/mL/cc en una próstata de {volumen} mL, el PSA no se explica por el tamaño de la glándula y se indica la biopsia dirigida.",
     patientExplanation:
       "{nombre}, la resonancia muestra una zona pequeña que no podemos clasificar con seguridad: no es claramente benigna ni claramente sospechosa. Al comparar su PSA con el tamaño de su próstata, el valor sale alto. Por eso le recomiendo una biopsia dirigida a esa zona, para salir de la duda y decidir con información segura.",
     keyLearning:
