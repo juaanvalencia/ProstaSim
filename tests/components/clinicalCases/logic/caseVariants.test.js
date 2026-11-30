@@ -139,11 +139,12 @@ describe.each(caseTemplates)("buildCaseVariant($id)", (template) => {
 describe("palpation", () => {
   const palpationTemplates = caseTemplates.filter((template) => template.palpation);
 
-  it("is defined only for the three physical exam cases", () => {
+  // Only where palpating the model teaches something: a palpable nodule, and a normal
+  // exam that does not rule out cancer. Prostatitis findings (pain, heat) cannot be shown.
+  it("is defined only for the cases where the model shows what is palpated", () => {
     expect(palpationTemplates.map((template) => template.id).sort()).toEqual([
       "alberto-cancer",
       "jorge-cancer",
-      "prostatitis-aguda",
     ]);
   });
 

@@ -4,6 +4,24 @@ import { caseTemplates } from "../../../../src/components/clinicalCases/data/cas
 
 const parseNumbers = (text) => [...text.matchAll(/(\d+(?:,\d+)?)/g)].map(([value]) => Number(value.replace(",", ".")));
 
+// The palpation exercise asks the student to describe what the 3D model shows when
+// touched, so it may only ask about findings the model can display. Pain or
+// temperature cannot be seen; cases built on them must not have the exercise.
+const FINDINGS_THE_MODEL_SHOWS = ["size", "consistency", "surface", "nodule", "location"];
+
+describe("palpation exercise", () => {
+  const withPalpation = caseTemplates.filter((template) => template.palpation);
+
+  it.each(withPalpation.map((template) => [template.id, template]))(
+    "%s only asks about findings the 3D model can show",
+    (_, template) => {
+      template.palpation.findings.forEach((finding) => {
+        expect(FINDINGS_THE_MODEL_SHOWS, `"${finding.label}" cannot be seen on the model`).toContain(finding.id);
+      });
+    }
+  );
+});
+
 // PSA density = PSA / prostate volume. A case that reports it must also report
 // the volume it was computed from, and both must agree with its PSA values.
 describe("clinical case data", () => {
