@@ -29,6 +29,8 @@ Un caso tiene cuatro pasos. El modelo 3D del paciente queda a la izquierda duran
 
 El modelo 3D muestra una próstata de referencia hasta que se pide la prueba que revela el hallazgo. Entonces aparece la lesión, o la próstata se agranda, y se resalta la zona afectada. En el cáncer con tacto normal el nódulo solo aparece con la resonancia, justamente porque no se palpa.
 
+**Examen físico interactivo.** En los dos casos de cáncer, al pedir el tacto rectal el modelo gira a la cara posterior y marca un punto. Al tocarlo, el modelo muestra lo que alcanza el dedo: el nódulo con su superficie irregular, o una próstata lisa si no hay nada palpable. El estudiante describe lo que palpó (tamaño, consistencia, superficie, nódulo y ubicación) y recién después ve el resultado escrito. El ejercicio es formativo: no cambia el puntaje del caso. Solo está en los casos donde el modelo puede mostrar el hallazgo; en la prostatitis, por ejemplo, los hallazgos clave (dolor y calor) no se pueden ver, así que el resultado del tacto se entrega por escrito.
+
 **3. Preguntas.** Tres preguntas de selección múltiple por caso. Cada una tiene dos pistas, de lo general a lo específico, y cada pista usada descuenta un 25 % del valor de esa pregunta. Al final hay un campo opcional para explicarle al paciente, con palabras sencillas, qué tiene y qué sigue.
 
 **4. Retroalimentación.** El puntaje, qué pruebas estuvieron bien, cuáles faltaron y cuáles sobraron (cada una con su porqué), la explicación de cada respuesta, el análisis del caso, la explicación al paciente al lado de una explicación modelo, una rúbrica de cuatro criterios para revisarla y las fuentes.

@@ -256,7 +256,7 @@ export const caseTemplates = [
           label: "Superficie",
           options: ["Lisa", "Irregular"],
           answer: "Irregular",
-          why: "El nódulo duro e irregular está en la zona periférica, justo la que alcanza el dedo.",
+          why: "El nódulo hace relieve y tiene bordes irregulares; una próstata sana se siente lisa y uniforme.",
         },
         {
           id: "location",
@@ -791,40 +791,8 @@ export const caseTemplates = [
       finding:
         "Próstata inflamada de forma difusa: aumentada, caliente y muy dolorosa. No hay un nódulo: toda la glándula está comprometida por la infección.",
     },
-    palpation: {
-      instruction:
-        "Toca el punto marcado en la cara posterior del modelo, la que se alcanza en el tacto rectal, y describe lo que palpas.",
-      findings: [
-        {
-          id: "size",
-          label: "Tamaño",
-          options: ["Normal", "Aumentado"],
-          answer: "Aumentado",
-          why: "La inflamación agranda toda la glándula de forma difusa.",
-        },
-        {
-          id: "pain",
-          label: "Dolor al tacto",
-          options: ["No duele", "Muy doloroso"],
-          answer: "Muy doloroso",
-          why: "La próstata inflamada es muy sensible; incluso un tacto suave causa dolor intenso.",
-        },
-        {
-          id: "temperature",
-          label: "Temperatura",
-          options: ["Normal", "Caliente"],
-          answer: "Caliente",
-          why: "La infección aguda aumenta el flujo de sangre y la glándula se siente caliente.",
-        },
-        {
-          id: "maneuver",
-          label: "Maniobra correcta",
-          options: ["Palpación suave", "Masaje prostático"],
-          answer: "Palpación suave",
-          why: "El masaje prostático está contraindicado: puede diseminar la infección a la sangre.",
-        },
-      ],
-    },
+    // No palpation exercise: its key findings (pain, heat) cannot be shown on the 3D
+    // model, so the rectal exam result is given in writing.
     tests: [
       {
         id: "dre",
